@@ -8,6 +8,7 @@ public:
   InfluxClient(const char* host, const char* org, const char* token);
 
   // Writes one or more lines in InfluxDB line protocol.
+  // Returns true only if InfluxDB confirmed that the data was stored.
   boolean write(const String& bucket, const String& lines);
 
   // Writes a log message to the "esp32logs" bucket.

@@ -26,15 +26,18 @@ boolean InfluxClient::write(const String& bucket, const String& lines) {
     http.addHeader("Content-Type", "text/plain");
 
     int code = http.POST(lines);
-    if (code > 0) {
+    bool ok = code >= 200 && code < 300;  // InfluxDB answers 204 when the data is stored
+
+    if (ok) {
         logger.printf("InfluxDB response: %d\n", code);
-        http.end();
-        return true;
+    } else if (code > 0) {
+        logger.printf("InfluxDB rejected the data: %d %s\n", code, http.getString().c_str());
     } else {
         logger.printf("InfluxDB POST error: %s\n", http.errorToString(code).c_str());
-        http.end();
-        return false;
     }
+
+    http.end();
+    return ok;
 }
 
 boolean InfluxClient::sendLog(const String& message, const String& name) {
