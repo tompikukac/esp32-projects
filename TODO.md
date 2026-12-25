@@ -43,7 +43,7 @@ Tasks are in no particular order.
 - [ ] Optional, later: also build on GitHub after each push
 
 ## Temperature bugs
-- [ ] Likely crash on first boot when no config is stored (`cfg->oled` in `main.cpp`)
+- [x] Likely crash on first boot when no config is stored (`cfg->oled` in `main.cpp`)
 - [ ] `wifi` is used before it is created
 - [ ] InfluxDB errors such as 401 or 500 are treated as success, so readings are lost
 - [ ] Stored config is ignored when GitHub is unreachable at power-up

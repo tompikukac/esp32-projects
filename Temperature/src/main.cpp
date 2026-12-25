@@ -125,7 +125,7 @@ void setup() {
   }
   logger.printf("T: %.2f C, H: %.2f %%, P: %.2f hPa\n", data.temperature, data.humidity, data.pressure);
 
-  if (cfg->oled)
+  if (config.oled)
   {
     String tempStr = String(data.temperature, 2);
     oled.setText(tempStr, 0, 30);
