@@ -12,7 +12,7 @@ Tasks are in no particular order.
 - [ ] Put the InfluxDB address, router address and DNS server in one shared settings file
 - [ ] Define the I2C pins (SDA 5, SCL 6) once, instead of in all four sensors and the OLED
 - [x] Sea-level pressure: one shared function, `sensor_math.h`, instead of a copy in BME280 and BME680
-- [ ] Averaging (`calcAVG`): goes into the shared `TemperatureSensor` class, see "Temperature accuracy"
+- [x] Averaging (`calcAVG`): goes into the shared `TemperatureSensor` class, see "Temperature accuracy"
 - [ ] Growing retry delay: write it in `Common` next to deep sleep, see "Temperature bugs"
 - [ ] Make the device config code general and move it to `Common`, once a second project needs it
 
@@ -86,8 +86,8 @@ Goal: shorter wakes, so the board warms up less and readings are more accurate. 
 
 ### Lost from the old BME280 code (`Temperature/src/bme280_sensor.*`)
 Suggestion: add these once in the shared `TemperatureSensor` class, so all four sensor types get them.
-- [ ] Averaging: `read()` takes several samples and averages them without the highest and lowest (see `calcAVG` in `archive/2025/src/Utils.cpp`). The old code averaged 5 samples, 1 s apart; now only one reading is used
-- [ ] Range checks: drop impossible values. The old limits were -40 to 85 °C, 0 to 100 % and 300 to 1100 hPa; now only missing values are caught
+- [x] Averaging: `read()` takes several samples and averages them without the highest and lowest (see `calcAVG` in `archive/2025/src/Utils.cpp`). The old code averaged 5 samples, 1 s apart; the shared version takes 5, 0.2 s apart
+- [x] Range checks: drop impossible values. The old limits were -40 to 85 °C, 0 to 100 % and 300 to 1100 hPa. At least 3 of 5 samples must be good
 - [ ] Start retries: `begin()` tries up to 5 times. Now only SHT40 retries
 
 ### Possible BME280 problem (confirm on a device)

@@ -48,6 +48,9 @@ public:
   bool begin();
   void setOffsets(TemperatureData offset);
   bool isStarted() const;
+
+  // Takes several samples, drops impossible ones and averages the rest without
+  // the highest and lowest. All values are missing (NaN) if too few samples are good.
   TemperatureData read();
 
 protected:
@@ -56,5 +59,11 @@ protected:
   TemperatureData offsetData;
 
 private:
-bool started = false;
+  static const int SAMPLE_COUNT = 5;
+  static const int MIN_GOOD_SAMPLES = 3;
+  static const int SAMPLE_DELAY_MS = 200;  // long enough for a new BME280 measurement
+
+  static bool isPlausible(const TemperatureData& data);
+
+  bool started = false;
 };
