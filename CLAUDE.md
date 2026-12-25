@@ -1,0 +1,57 @@
+# ESP32 projects
+
+## Purpose
+This is the only repository for all of the owner's ESP32 work. It is a collection of independent projects that share
+common code, not one product. New ESP32 projects are added here as new folders, not as separate repos.
+
+## Development setup
+- PlatformIO with the Arduino framework, in C++.
+- Visual Studio Code is used for editing, compiling, uploading and debugging.
+- Each project folder is its own PlatformIO project with its own `platformio.ini`, and is uploaded to a device separately.
+
+## Layout
+- `Common/`: code shared between projects. Not meant to be uploaded.
+  - `lib/`: `oled`, `sensor`, `wifi`
+  - `src/`: logger, deep sleep, clock, display, internet
+- `Temperature/`: sensor nodes that send readings to InfluxDB, shown in Grafana.
+- `Sandbox/`: for trying out hardware and code on a device.
+- `Clock/`: LED matrix clock. Frozen: no work on it, and changes in `Common` may break its build.
+
+Changes in `Common` must keep `Temperature` and `Sandbox` building.
+
+## Scope
+- Active: Temperature, Sandbox, and future projects (displays, maybe others).
+- Main goal: reliable temperature readings. Nodes placed side by side should differ by at most 0.2 °C. This is agreement
+  between nodes, not accuracy against a true value; there is no reference thermometer.
+- Nodes run on USB / mains power, so battery life is not a design goal.
+
+## Working rules
+- Ask for approval before any extensive work, including long investigations.
+- Ask before uploading to a device.
+- Never commit or print credentials.
+
+## Commands (from the repo root)
+- Build: `pio run -d Temperature`
+- Upload: `pio run -d Temperature -t upload`
+- Serial monitor: `pio device monitor -b 115200`
+
+There are no automated tests.
+
+## Temperature
+- All work happens in `setup()`, which ends in deep sleep. `loop()` is unused.
+- Device config is `Temperature/config/devices/<MAC without colons>.json`, applied on top of `default.json`.
+- Devices download it from the `main` branch on GitHub at power-up or when none is stored, so pushing a config to `main`
+  is a live change. Timer wakes use the copy stored on the device.
+- Keep JSON keys, stored preference keys and InfluxDB measurement/field names stable. Deployed devices and dashboards
+  depend on them.
+- `Temperature/Docker/` holds the InfluxDB and Grafana setup, including dashboards.
+
+## Sensors
+- SHT30, SHT40, BME280 and BME680, created by `createSensor()` in `Common/lib/sensor/sensor_factory.cpp`.
+- To add one, subclass `TemperatureSensor`, then update `sensor_type.h` and the factory.
+- I2C uses SDA=GPIO5 and SCL=GPIO6. Missing values are NaN.
+
+## Local secret files
+- `Temperature/src/secret.h` and `Sandbox/src/secret.h`: copy from `secret.h.example`.
+- `Temperature/Docker/.env`: copy from `.env.example`.
+- `Common/lib/wifi/wifi_config.cpp`: Wi-Fi credentials. Tracked by git by mistake; do not commit changes to it.
