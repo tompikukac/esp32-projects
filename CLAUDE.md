@@ -11,13 +11,16 @@ common code, not one product. New ESP32 projects are added here as new folders, 
 
 ## Layout
 - `Common/`: code shared between projects. Not meant to be uploaded.
-  - `lib/`: `oled`, `sensor`, `wifi`
-  - `src/`: logger, deep sleep, clock, display, internet
+  - `lib/`: `oled`, `sensor`, `wifi`, `internet`
+  - `src/`: logger, deep sleep, clock, display
 - `Temperature/`: sensor nodes that send readings to InfluxDB, shown in Grafana.
 - `Sandbox/`: for trying out hardware and code on a device.
-- `Clock/`: LED matrix clock. Frozen: no work on it, and changes in `Common` may break its build.
+- `Clock/`: LED matrix clock. Frozen: no work on it. It no longer builds, because it includes shared files by their old
+  names.
 
 Changes in `Common` must keep `Temperature` and `Sandbox` building.
+
+Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; larger ones use `.h` + `.cpp`.
 
 ## Scope
 - Active: Temperature, Sandbox, and future projects (displays, maybe others).

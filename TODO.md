@@ -3,13 +3,13 @@
 Tasks are in no particular order.
 
 ## Shared libraries
-- [ ] Move shared code from `Common/src` into its own folders under `Common/lib` (logger, deepsleep, internet, clock, display)
+- [ ] Move shared code from `Common/src` into its own folders under `Common/lib` (logger, deepsleep, clock, display; internet is done)
 - [ ] Add a `library.json` to every library in `Common/lib`, listing its dependencies (only `oled` has one)
 - [ ] Stop treating `Common` as an uploadable project (remove its `platformio.ini` and empty `main.cpp`)
 
 ## Header files
-- [ ] Split classes that live only in a `.cpp` into `.h` + `.cpp`: internet, clock, display, LED, InfluxDB
-- [ ] Never `#include` a `.cpp` file (includes `deepsleep.cpp`, which already has a header)
+- [x] Give every class a header: `.h` only for clock, display and LED; `.h` + `.cpp` for internet and InfluxDB
+- [x] Never `#include` a `.cpp` file (Clock still does; it is frozen and no longer builds)
 - [ ] Rename `temperature_sensor calibration.h` (space in the name) and move its data into a `.cpp`
 - [ ] Delete the unused `Temperature/src/bme280_sensor.*`, which duplicates the class in `Common`
 

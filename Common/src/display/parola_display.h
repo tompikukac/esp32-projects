@@ -1,3 +1,4 @@
+#pragma once
 #include <MD_Parola.h>
 #include <MD_MAX72XX.h>
 

@@ -1,12 +1,12 @@
 #include <Arduino.h>
-#include "esp32_c3_zero_led.cpp"
+#include "esp32_c3_zero_led.h"
 
 #include "wifi/wifi_controller.h"
-#include "deepsleep.cpp"
+#include "deepsleep.h"
 #include "config/config_data.h"
 #include "config/config_controller.h"
 #include "secret.h"
-#include "influxdb_controller.cpp"
+#include "influxdb_controller.h"
 #include "logger.h"
 #include <esp_task_wdt.h>
 #include "oled/oled_display.h"
