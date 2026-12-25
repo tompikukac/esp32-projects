@@ -2,6 +2,9 @@
 #include "deepsleep.h"
 #include "esp_wifi.h"
 #include "logger.h"
+#include "retry_delay.h"
+
+RTC_DATA_ATTR static uint32_t failuresInARow = 0;
 
 DeepSleep::DeepSleep() {
 
@@ -42,4 +45,15 @@ void DeepSleep::lightSleepInSec(uint32_t seconds) {
     esp_light_sleep_start();
 
     logger.println("Woke up from light sleep!");
+}
+
+uint32_t DeepSleep::nextRetryDelaySec(uint32_t maxSeconds) {
+    failuresInARow++;
+    uint32_t seconds = retryDelaySec(failuresInARow, maxSeconds);
+    logger.printf("Failure %u in a row, next try in %u seconds\n", failuresInARow, seconds);
+    return seconds;
+}
+
+void DeepSleep::clearFailures() {
+    failuresInARow = 0;
 }

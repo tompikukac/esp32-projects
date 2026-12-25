@@ -13,7 +13,7 @@ Tasks are in no particular order.
 - [ ] Define the I2C pins (SDA 5, SCL 6) once, instead of in all four sensors and the OLED
 - [x] Sea-level pressure: one shared function, `sensor_math.h`, instead of a copy in BME280 and BME680
 - [x] Averaging (`calcAVG`): goes into the shared `TemperatureSensor` class, see "Temperature accuracy"
-- [ ] Growing retry delay: write it in `Common` next to deep sleep, see "Temperature bugs"
+- [x] Growing retry delay: write it in `Common` next to deep sleep, see "Temperature bugs"
 - [ ] Make the device config code general and move it to `Common`, once a second project needs it
 
 ## Header files
@@ -64,7 +64,7 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [x] Stored config is ignored when GitHub is unreachable at power-up
 - [x] Slow config downloads can trigger the 60 s watchdog and cause a restart loop
 - [x] Log messages from devices with a space in their name are rejected
-- [ ] After a failure, wait longer each time (10 s, 20 s, 40 s, up to the normal sleep time) instead of always 10 s, so a lasting error does not keep the board warm
+- [x] After a failure, wait longer each time (10 s, 20 s, 40 s, up to the normal sleep time) instead of always 10 s, so a lasting error does not keep the board warm
 - [x] "Force loading config" is always logged as `default-device`. Use the stored name, or the device ID if there is none
 - [ ] "WiFi connection failed" is sent over the Wi-Fi that just failed, so it is always lost. Remember the failure and send it after the next successful connection
 - [x] A failed reading is always logged as "BME280 read failed". Log the actual sensor type

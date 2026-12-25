@@ -38,6 +38,11 @@ void goToDeepSleep(const LedColor* color, uint32_t sleepSeconds) {
 
   deepSleep.sleepInSec(sleepSeconds);
 }
+
+// Waits longer after each failure in a row, up to the normal sleep time.
+void sleepAfterFailure(const LedColor* color, uint32_t normalSleepSeconds) {
+  goToDeepSleep(color, deepSleep.nextRetryDelaySec(normalSleepSeconds));
+}
 #define BOOT_BUTTON_GPIO 0
 
 void setup() {
@@ -77,7 +82,7 @@ void setup() {
   logger.println("WiFi connecting...");
   if (!wifi->connect(cfg ? &cfg->ip : nullptr)) {
       influx.sendLog("WiFi connection failed", logName);
-      goToDeepSleep(&Colors::Blue, 10);
+      sleepAfterFailure(&Colors::Blue, cfg ? cfg->deepSleepTimeInSec : config.deepSleepTimeInSec);
   }
   delay(2000);  
   if (cfg == nullptr || forceLoad) {
@@ -111,7 +116,7 @@ void setup() {
   if (!sensor || !sensor->begin()) {
   // if (!sensor.begin()) {
     influx.sendLog("sensor init failed!", config.name);
-    goToDeepSleep(&Colors::Red, 10);
+    sleepAfterFailure(&Colors::Red, config.deepSleepTimeInSec);
   }
   logger.println("Sensor ready");
  
@@ -124,7 +129,7 @@ void setup() {
 
   if (!data.isValid()) {
     influx.sendLog(String(SensorTypeHelper::sensorTypeToString(config.sensorType)) + " read failed", config.name);
-    goToDeepSleep(&Colors::Lime, 10);
+    sleepAfterFailure(&Colors::Lime, config.deepSleepTimeInSec);
   }
   logger.printf("T: %.2f C, H: %.2f %%, P: %.2f hPa\n", data.temperature, data.humidity, data.pressure);
 
@@ -138,8 +143,10 @@ void setup() {
   // Send to InfluxDB
   if(! influx.send(data, config.name)) {
     logger.println("InfluxDB send failed");
-    goToDeepSleep(&Colors::Red, 10);
+    sleepAfterFailure(&Colors::Red, config.deepSleepTimeInSec);
   }
+
+  deepSleep.clearFailures();
 
   statusLed.setColor(Colors::Green);
   delay(200); 
