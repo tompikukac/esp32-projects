@@ -4,15 +4,22 @@
 
 class Clock {
 public:
-    Clock() : _baseTime(0), _setAtMillis(0) {}
+    Clock() : _baseTime(0), _setAtMillis(0), _isSet(false) {}
 
     void setTime(const struct tm& t) {
         _baseTime = mktime((struct tm*)&t);   // convert to epoch seconds
         _setAtMillis = millis();
+        _isSet = true;
+    }
+
+    // True if the time was never set, or was set at least maxAgeMs ago.
+    // Set the time again at least every 49 days: ageMs() starts again from 0 after about 49.7 days.
+    bool needsUpdate(uint32_t maxAgeMs) const {
+        return !_isSet || ageMs() >= maxAgeMs;
     }
 
     struct tm getTime() const {
-        time_t now = _baseTime + (millis() - _setAtMillis) / 1000;
+        time_t now = _baseTime + ageMs() / 1000;
         struct tm result;
         localtime_r(&now, &result);
         return result;
@@ -34,5 +41,11 @@ public:
 
 private:
     time_t _baseTime;        // stored as epoch seconds
-    unsigned long _setAtMillis;
+    uint32_t _setAtMillis;
+    bool _isSet;
+
+    // 32 bits, so the result is also right when millis() starts again from 0.
+    uint32_t ageMs() const {
+        return (uint32_t)millis() - _setAtMillis;
+    }
 };

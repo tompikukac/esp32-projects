@@ -36,6 +36,26 @@ void test_passes_midnight() {
   TEST_ASSERT_EQUAL_INT(26, c.getTime().tm_mday);
 }
 
+void test_needs_update_until_set_and_when_old() {
+  TEST_ASSERT_TRUE(Clock().needsUpdate(1000));
+  Clock c = at(12, 0, 0);
+  delay(999);
+  TEST_ASSERT_FALSE(c.needsUpdate(1000));
+  delay(1);
+  TEST_ASSERT_TRUE(c.needsUpdate(1000));
+  c = at(12, 0, 1);
+  TEST_ASSERT_FALSE(c.needsUpdate(1000));
+}
+
+// On the ESP32, millis() starts again from 0 after about 49.7 days.
+void test_time_is_right_when_millis_restarts() {
+  fakeMillis() = 4294967295UL - 999;
+  Clock c = at(12, 0, 0);
+  fakeMillis() = 1000;
+  TEST_ASSERT_EQUAL_STRING("12:00:02", c.toStringHMS().c_str());
+  TEST_ASSERT_FALSE(c.needsUpdate(3000));
+}
+
 int main() {
   setenv("TZ", "UTC0", 1);
   tzset();
@@ -43,5 +63,7 @@ int main() {
   RUN_TEST(test_formats_with_leading_zeros);
   RUN_TEST(test_time_moves_on);
   RUN_TEST(test_passes_midnight);
+  RUN_TEST(test_needs_update_until_set_and_when_old);
+  RUN_TEST(test_time_is_right_when_millis_restarts);
   return UNITY_END();
 }

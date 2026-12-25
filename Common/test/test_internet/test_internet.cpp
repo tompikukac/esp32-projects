@@ -75,14 +75,19 @@ void test_stalled_secure_connection_ends_before_the_watchdog() {
 void test_time_waits_for_the_server() {
   fakeNtp.failures = 3;
   fakeNtp.time.tm_hour = 14;
-  TEST_ASSERT_EQUAL_INT(14, net.getTime().tm_hour);
+  struct tm t = {};
+  TEST_ASSERT_TRUE(net.getTime(t));
+  TEST_ASSERT_EQUAL_INT(14, t.tm_hour);
   TEST_ASSERT_EQUAL_INT(4, fakeNtp.calls);
 }
 
 void test_time_gives_up_after_20_tries() {
   fakeNtp.failures = -1;
-  net.getTime();
+  struct tm t = {};
+  t.tm_hour = 9;
+  TEST_ASSERT_FALSE(net.getTime(t));
   TEST_ASSERT_EQUAL_INT(20, fakeNtp.calls);
+  TEST_ASSERT_EQUAL_INT_MESSAGE(9, t.tm_hour, "the result must stay unchanged");
 }
 
 int main() {

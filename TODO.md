@@ -73,8 +73,8 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [x] BME680 measures twice per reading: `readPressure()` starts a new measurement. Use `bme.pressure` from the first one, which measures temperature, pressure and humidity together. Not caused by warm-up: only the gas heater warms the sensor, and it is off. If gas readings are turned on later, read the temperature before turning the heater on
 
 ## Clock bugs (in `Common`)
-- [ ] If the network time cannot be loaded, `getTime()` returns random values and Clock shows a wrong time. Report the failure and try again
-- [ ] Clock gets the time only once, at start. It drifts, and jumps to a wrong time after about 49.7 days, when `millis()` starts again from 0. Get the time again regularly, for example once a day
+- [x] If the network time cannot be loaded, `getTime()` returns random values and Clock shows a wrong time. Report the failure and try again
+- [x] Clock gets the time only once, at start. It drifts, and jumps to a wrong time after about 49.7 days, when `millis()` starts again from 0. Get the time again regularly, now once an hour
 
 ## Temperature execution time
 Goal: shorter wakes, so the board warms up less and readings are more accurate. A normal wake now has about 11 s of fixed waiting, plus the time to connect and send.

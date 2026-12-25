@@ -15,10 +15,18 @@ ParolaDisplay myDisplay(DATA_PIN, CLK_PIN, CS_PIN, MAX_DEVICES);
 
 
 #define LED 2
+#define TIME_UPDATE_MS (60UL * 60 * 1000)  // 1 hour
 InternetServices net;
 Clock clockObj;
 WifiController* wifi;
 DeepSleep deepSleep;
+
+bool updateTime() {
+  struct tm now;
+  if (!net.getTime(now)) return false;
+  clockObj.setTime(now);
+  return true;
+}
 
 void setup() {
   Serial.begin(115200);
@@ -30,7 +38,10 @@ void setup() {
     Serial.println("WiFi connected!");
     Serial.println(WiFi.localIP());
 
-    clockObj.setTime(net.getTime());
+    if (!updateTime()) {
+      Serial.println("No network time, trying again");
+      deepSleep.sleep(0,5);
+    }
     Serial.println(clockObj.toStringHMS());
 
 
@@ -44,6 +55,10 @@ void setup() {
 }
 
 void loop() {
+  if (clockObj.needsUpdate(TIME_UPDATE_MS)) {
+    updateTime();  // keeps the old time if it fails
+  }
+
   delay(1500);
   digitalWrite(LED,HIGH);
   // myDisplay.setText(clockObj.toStringHM(' ').c_str());

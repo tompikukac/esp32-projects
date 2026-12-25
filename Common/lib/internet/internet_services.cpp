@@ -4,7 +4,7 @@
 #include <esp_task_wdt.h>
 #include "logger.h"
 
-struct tm InternetServices::getTime() {
+bool InternetServices::getTime(struct tm& result) {
     // Set timezone and NTP server
     configTime(0, 0, "pool.ntp.org");  
     // For CET/CEST (Hungary):
@@ -22,13 +22,14 @@ struct tm InternetServices::getTime() {
         retries++;
 
         if (retries >= maxRetries) {
-            logger.println("Failed to get time after attempts, exiting.");
-            break;   // or return; depending on your design
+            logger.println("Failed to get the network time");
+            return false;
         }
     }
 
     logger.println(&timeinfo, "Time: %Y-%m-%d %H:%M:%S");
-    return timeinfo;
+    result = timeinfo;
+    return true;
 }
 
 String* InternetServices::getConfig(const String& url, int attempts) {
