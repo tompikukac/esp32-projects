@@ -11,6 +11,7 @@ Tasks are in no particular order.
 - [x] Keep the Wi-Fi details and InfluxDB token in one file in the repo root, `secrets.h`, ignored by git
 - [ ] Put the InfluxDB address, router address and DNS server in one shared settings file
 - [ ] Define the I2C pins (SDA 5, SCL 6) once, instead of in all four sensors and the OLED
+- [x] Sea-level pressure: one shared function, `sensor_math.h`, instead of a copy in BME280 and BME680
 - [ ] Averaging (`calcAVG`): goes into the shared `TemperatureSensor` class, see "Temperature accuracy"
 - [ ] Growing retry delay: write it in `Common` next to deep sleep, see "Temperature bugs"
 - [ ] Make the device config code general and move it to `Common`, once a second project needs it

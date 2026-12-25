@@ -1,4 +1,5 @@
 #include "bme680_sensor.h"
+#include "sensor_math.h"
 
 BME680Sensor::BME680Sensor(TwoWire& wire)
   : wire(wire) {}
@@ -51,7 +52,7 @@ TemperatureData BME680Sensor::readImpl() {
   }
 
   if (!isnan(bme.pressure)) {
-    data.pressure = (bme.readPressure() / pow(1.0 - (100 / 44330.0), 5.255)) / 100.0; // sea level (100m)
+    data.pressure = seaLevelPressureHpa(bme.readPressure());
   }
 
   // read GAS data

@@ -1,5 +1,6 @@
 #include "bme280_sensor.h"
 #include "temperature_sensor calibration.h"
+#include "sensor_math.h"
 
 BME280Sensor::BME280Sensor(TwoWire& wire)
   : wire(wire) {}
@@ -62,7 +63,7 @@ TemperatureData BME280Sensor::readImpl() {
 
   float p = bme.readPressure();
   if (!isnan(p)) {
-    data.pressure = (p / pow(1.0 - (100 / 44330.0), 5.255)) / 100.0; // sea level (100m)
+    data.pressure = seaLevelPressureHpa(p);
   }
 
   return data;
