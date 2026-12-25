@@ -19,23 +19,30 @@ ConfigData* ConfigController::load() {
 ConfigData& ConfigController::forceLoad() {
     static ConfigData config;
     storage.begin();
+    ConfigData* stored = storage.loadConfig();  // nullptr on a new device
 
     logger.println("Reading default configuration...");
     String* defaultJson = net.getConfig(configRoot + "default.json");
-    if (defaultJson != nullptr) {
-        config.parse(*defaultJson);
-    } else {
+    if (defaultJson == nullptr || !config.parse(*defaultJson)) {
         logger.println("Failed to load default configuration!");
+        if (stored != nullptr) {
+            config = *stored;
+        }
     }
 
     logger.println("Reading specific configuration...");
     String* configJson = net.getConfig(configRoot + deviceId + ".json");
     if (configJson != nullptr) {
         logger.println("Config JSON: " + *configJson);
-        config.parse(*configJson);
-    } else {
-        logger.println("No specific configuration found for device " + deviceId);
     }
+    if (configJson == nullptr || !config.parse(*configJson)) {
+        logger.println("No specific configuration found for device " + deviceId);
+        if (stored != nullptr) {
+            logger.println("Using the stored configuration");
+            config = *stored;
+        }
+    }
+    delete stored;
 
     if (config.name != "default-device") {
         logger.println("Saving configuration...");
