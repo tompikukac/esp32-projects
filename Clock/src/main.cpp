@@ -1,10 +1,10 @@
 #include <Arduino.h>
 
-#include "wifi/wifi_controller.h"
-#include "internet/internet_services.cpp"
-#include "clock/clock.cpp"
-#include "deepsleep.cpp"
-#include "display/parola_display.cpp"
+#include "wifi_controller.h"
+#include "internet_services.h"
+#include "clock.h"
+#include "deepsleep.h"
+#include "parola_display.h"
 
 
 #define MAX_DEVICES 4

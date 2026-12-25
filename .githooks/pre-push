@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds the active projects before a push and stops the push if one fails.
+# Builds every project that uses Common before a push and stops the push if one fails.
 # Turn on once per computer:  git config core.hooksPath .githooks
 # Skip in an emergency:       git push --no-verify
 #
 # Note: this builds the files in your folder, including uncommitted changes.
 
-PROJECTS="Temperature Sandbox"
-CODE='^(Common|Temperature|Sandbox)/(.*\.(c|cpp|h|hpp|ini)|.*library\.json)$'
+PROJECTS="Temperature Sandbox Clock"
+CODE='^(Common|Temperature|Sandbox|Clock)/(.*\.(c|cpp|h|hpp|ini)|.*library\.json)$'
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 

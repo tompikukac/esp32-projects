@@ -17,10 +17,10 @@ common code, not one product. New ESP32 projects are added here as new folders, 
 - `Sandbox/`: for trying out hardware and code on a device.
 - `archive/`: old projects kept for reference, by year. Not built or maintained. `archive/2025` is `tesszt2`, the
   ESP8266 predecessor of Temperature.
-- `Clock/`: LED matrix clock. Frozen: no work on it. It no longer builds, because it includes shared files by their old
-  names.
+- `Clock/`: LED matrix clock. No new features planned, but it must keep building.
 
-Changes in `Common` must keep `Temperature` and `Sandbox` building.
+Any change in `Common` must be compatible with every project that uses it (Temperature, Sandbox, Clock and future ones).
+Update the projects in the same change if needed, and build all of them. Add new projects to `.githooks/pre-push`.
 
 Projects use the shared libraries through `lib_extra_dirs = ../Common/lib` and include them by file name only, for example
 `#include "logger.h"`. The outside libraries they need go in the project's own `lib_deps`.
@@ -44,7 +44,7 @@ Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; large
 - Upload: `pio run -d Temperature -t upload`
 - Serial monitor: `pio device monitor -b 115200`
 
-A `pre-push` git hook in `.githooks/` builds Temperature and Sandbox when code changed, and stops the push if one fails.
+A `pre-push` git hook in `.githooks/` builds Temperature, Sandbox and Clock when code changed, and stops the push if one fails.
 Turn it on once per computer with `git config core.hooksPath .githooks`.
 
 Library versions in `platformio.ini` are exact. Keep the helper libraries at the top of `lib_deps`, or PlatformIO
