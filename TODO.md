@@ -22,7 +22,7 @@ Tasks are in no particular order.
 - [ ] Set exact library versions instead of `^` ranges
 
 ## Passwords
-- [ ] Stop tracking `Common/lib/wifi/wifi_config.cpp`, keep the local copy, and fix the path in `Common/.gitignore`
+- [x] Stop tracking `Common/lib/wifi/wifi_config.cpp`, keep the local copy, and fix the path in `Common/.gitignore`
 - [ ] Make `wifi_config.example.cpp` a usable template
 - [ ] Move the passwords in `Temperature/Docker/docker-compose.yml` to `.env`, and add the keys to `.env.example`
 - [ ] Owner: change the Wi-Fi password and upload to all devices again

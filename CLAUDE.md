@@ -54,4 +54,4 @@ There are no automated tests.
 ## Local secret files
 - `Temperature/src/secret.h` and `Sandbox/src/secret.h`: copy from `secret.h.example`.
 - `Temperature/Docker/.env`: copy from `.env.example`.
-- `Common/lib/wifi/wifi_config.cpp`: Wi-Fi credentials. Tracked by git by mistake; do not commit changes to it.
+- `Common/lib/wifi/wifi_config.cpp`: Wi-Fi credentials, ignored by git.

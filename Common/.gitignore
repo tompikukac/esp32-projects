@@ -1,2 +1,2 @@
 .pio
-src/wifi/wifi_config.cpp
+lib/wifi/wifi_config.cpp
