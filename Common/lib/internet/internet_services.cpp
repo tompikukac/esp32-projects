@@ -1,5 +1,7 @@
 #include "internet_services.h"
 #include <HTTPClient.h>
+#include <WiFiClientSecure.h>
+#include <esp_task_wdt.h>
 #include "logger.h"
 
 struct tm InternetServices::getTime() {
@@ -29,12 +31,19 @@ struct tm InternetServices::getTime() {
     return timeinfo;
 }
 
-String* InternetServices::getConfig(const String& url) {
+String* InternetServices::getConfig(const String& url, int attempts) {
     static String payload;
     logger.println("Fetching config from: " + url);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < attempts; i++) {
+        esp_task_wdt_reset();
+
+        WiFiClientSecure secureClient;  // must outlive http
+        secureClient.setInsecure();     // the server certificate is not checked
+        secureClient.setHandshakeTimeout(10);  // seconds; the default of 120 is longer than the watchdog allows
+
         HTTPClient http;
-        if (!http.begin(url)) {
+        bool started = url.startsWith("https") ? http.begin(secureClient, url) : http.begin(url);
+        if (!started) {
             delay(2000);
             continue;
         }

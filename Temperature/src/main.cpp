@@ -82,6 +82,7 @@ void setup() {
   if (cfg == nullptr || forceLoad) {
     influx.sendLog("Force loading config", config.name);
     config = configCtrl.forceLoad();
+    esp_task_wdt_reset();  // downloads can be slow, give the measurement its full time
   } else {
     config = *cfg;
   }

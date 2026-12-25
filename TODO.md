@@ -47,7 +47,7 @@ Tasks are in no particular order.
 - [x] `wifi` is used before it is created
 - [x] InfluxDB errors such as 401 or 500 are treated as success, so readings are lost
 - [x] Stored config is ignored when GitHub is unreachable at power-up
-- [ ] Slow config downloads can trigger the 60 s watchdog and cause a restart loop
+- [x] Slow config downloads can trigger the 60 s watchdog and cause a restart loop
 - [ ] Log messages from devices with a space in their name are rejected
 - [ ] Every wake waits up to 5 s for a serial connection
 - [ ] After a failure, wait longer each time (10 s, 20 s, 40 s, up to the normal sleep time) instead of always 10 s, so a lasting error does not keep the board warm
