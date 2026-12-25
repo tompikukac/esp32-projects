@@ -45,7 +45,8 @@ class TemperatureSensor {
 public:
   virtual ~TemperatureSensor() = default;
 
-  bool begin();
+  // Tries up to maxAttempts times, with a delay between tries. Returns false if the sensor never starts.
+  bool begin(int maxAttempts = 5, uint32_t retryDelayMs = 200);
   void setOffsets(TemperatureData offset);
   bool isStarted() const;
 
@@ -54,7 +55,7 @@ public:
   TemperatureData read();
 
 protected:
-  virtual bool beginImpl() = 0;
+  virtual bool beginImpl() = 0;  // one try; begin() repeats it
   virtual TemperatureData readImpl() = 0;
   TemperatureData offsetData;
 

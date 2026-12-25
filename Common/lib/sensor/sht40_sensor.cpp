@@ -1,6 +1,5 @@
 #include "sht40_sensor.h"
 #include "i2c_pins.h"
-#include "logger.h"
 
 SHT40Sensor::SHT40Sensor(TwoWire& wire)
   : wire(wire) {}
@@ -8,27 +7,9 @@ SHT40Sensor::SHT40Sensor(TwoWire& wire)
 bool SHT40Sensor::beginImpl() {
   wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
-  // safe retry connect
-  int attempts = 0;
-  bool ok = false;
-  do {
-      ok = sht.begin(&wire);
-      if (ok) {
-          break;
-      }
-      logger.println("Sensor init failed... retry");
-      attempts++;
-      delay(200);  // delay between retries (ms)
-
-  } while (attempts < 5);
-
-  if (!ok) {
-      return false;
+  if (!sht.begin(&wire)) {
+    return false;
   }
-
-  // if (!sht.begin(&wire)) {
-  //   return false;
-  // }
 
   sht.setPrecision(SHT4X_HIGH_PRECISION);
   sht.setHeater(SHT4X_NO_HEATER);

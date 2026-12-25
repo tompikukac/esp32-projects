@@ -2,8 +2,13 @@
 #include "sensor_math.h"
 #include "logger.h"
 
-bool TemperatureSensor::begin() {
-  started = beginImpl();
+bool TemperatureSensor::begin(int maxAttempts, uint32_t retryDelayMs) {
+  started = false;
+  for (int i = 1; i <= maxAttempts && !started; i++) {
+    if (i > 1) delay(retryDelayMs);
+    started = beginImpl();
+    if (!started) logger.printf("Sensor start failed, try %d of %d\n", i, maxAttempts);
+  }
   return started;
 }
 

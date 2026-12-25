@@ -94,7 +94,7 @@ Goal: shorter wakes, so the board warms up less and readings are more accurate. 
 Suggestion: add these once in the shared `TemperatureSensor` class, so all four sensor types get them.
 - [x] Averaging: `read()` takes several samples and averages them without the highest and lowest (see `calcAVG` in `archive/2025/src/Utils.cpp`). The old code averaged 5 samples, 1 s apart; the shared version takes 5, 0.2 s apart
 - [x] Range checks: drop impossible values. The old limits were -40 to 85 °C, 0 to 100 % and 300 to 1100 hPa. At least 3 of 5 samples must be good
-- [ ] Start retries: `begin()` tries up to 5 times. Now only SHT40 retries
+- [x] Start retries: `begin()` tries up to 5 times, for all sensors
 
 ### Possible BME280 problem (confirm on a device)
 - [ ] The reading is probably taken before the first measurement with our settings (8x averaging, filter X4) is finished, so it comes from the library's startup settings (16x, no filter). The filter also has no effect with one reading per wake.

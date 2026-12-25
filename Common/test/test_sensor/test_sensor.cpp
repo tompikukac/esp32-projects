@@ -147,13 +147,36 @@ void test_every_sensor_reads_and_reports_failures() {
   checkSensor(SensorType::BME680, 0x77, true);
 }
 
-void test_sht40_retries_when_starting() {
-  fakeChip.beginFailures = 4;
-  TEST_ASSERT_TRUE(SHT40Sensor(Wire).begin());
-  TEST_ASSERT_EQUAL_INT(5, fakeChip.beginCalls);
+void test_every_sensor_retries_when_starting() {
+  for (SensorType type : {SensorType::SHT30, SensorType::SHT40, SensorType::BME280, SensorType::BME680}) {
+    const char* name = SensorTypeHelper::sensorTypeToString(type);
+    setUp();
+    TEST_ASSERT_TRUE_MESSAGE(createSensor(type, Wire)->begin(), name);
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, fakeChip.beginCalls, name);
+    TEST_ASSERT_EQUAL_UINT32_MESSAGE(0, millis(), "no delay when the first try works");
+
+    setUp();
+    fakeChip.beginFailures = 4;
+    TEST_ASSERT_TRUE_MESSAGE(createSensor(type, Wire)->begin(), name);
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, fakeChip.beginCalls, name);
+    TEST_ASSERT_EQUAL_UINT32_MESSAGE(800, millis(), name);
+
+    setUp();
+    fakeChip.beginFailures = 5;
+    TEST_ASSERT_FALSE_MESSAGE(createSensor(type, Wire)->begin(), name);
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, fakeChip.beginCalls, name);
+  }
+}
+
+void test_start_attempts_and_delay_can_be_set() {
+  fakeChip.beginFailures = -1;
+  TEST_ASSERT_FALSE(createSensor(SensorType::SHT40, Wire)->begin(3, 50));
+  TEST_ASSERT_EQUAL_INT(3, fakeChip.beginCalls);
+  TEST_ASSERT_EQUAL_UINT32(100, millis());
   setUp();
-  fakeChip.beginFailures = 5;
-  TEST_ASSERT_FALSE(SHT40Sensor(Wire).begin());
+  fakeChip.beginFailures = 1;
+  TEST_ASSERT_FALSE(createSensor(SensorType::SHT40, Wire)->begin(1));
+  TEST_ASSERT_EQUAL_UINT32(0, millis());
 }
 
 void test_bme680_measures_once_per_sample() {
@@ -178,7 +201,8 @@ int main() {
   RUN_TEST(test_type_names);
   RUN_TEST(test_factory_creates_the_right_sensor);
   RUN_TEST(test_every_sensor_reads_and_reports_failures);
-  RUN_TEST(test_sht40_retries_when_starting);
+  RUN_TEST(test_every_sensor_retries_when_starting);
+  RUN_TEST(test_start_attempts_and_delay_can_be_set);
   RUN_TEST(test_bme680_measures_once_per_sample);
   return UNITY_END();
 }
