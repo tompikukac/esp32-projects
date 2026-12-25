@@ -11,7 +11,7 @@ services:
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: admin
-      DOCKER_INFLUXDB_INIT_PASSWORD: yourpassword
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_ADMIN_PASSWORD:?set INFLUXDB_ADMIN_PASSWORD in .env}
       DOCKER_INFLUXDB_INIT_ORG: szlab
       DOCKER_INFLUXDB_INIT_BUCKET: esp32
       DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
@@ -39,7 +39,7 @@ services:
         - /volume1/git/esp32-projects/Temperature/Docker/provisioning:/etc/grafana/provisioning
         - /volume1/docker/grafana:/var/lib/grafana
       environment:
-        GF_SECURITY_ADMIN_PASSWORD: yourgrafanapassword
+        GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
         INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
         
         # --- Anonymous Access Settings ---

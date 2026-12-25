@@ -23,17 +23,19 @@ Tasks are in no particular order.
 
 ## Passwords
 - [x] Stop tracking `Common/lib/wifi/wifi_config.cpp`, keep the local copy, and fix the path in `Common/.gitignore`
-- [ ] Make `wifi_config.example.cpp` a usable template
-- [ ] Move the passwords in `Temperature/Docker/docker-compose.yml` to `.env`, and add the keys to `.env.example`
+- [x] Make `wifi_config.cpp.example` a usable template
+- [x] Move the passwords in `Temperature/Docker/docker-compose.yml` to `.env`, and add the keys to `.env.example`
 - [ ] Owner: change the Wi-Fi password and upload to all devices again
 - [ ] Owner: change the InfluxDB and Grafana passwords
+- [ ] Owner: add `INFLUXDB_ADMIN_PASSWORD` and `GRAFANA_ADMIN_PASSWORD` to `.env` on the NAS before restarting Docker there
+- [ ] Owner: create a write-only InfluxDB token for the devices (they use the admin token now)
 
 ## Tests
 - [ ] Set up PlatformIO tests that run on the computer, without a device
 - [ ] Test config parsing, sensor type names, calibration offsets and the InfluxDB message format
 
 ## Automatic builds
-- [ ] Check that Temperature and Sandbox both build today
+- [x] Check that Temperature and Sandbox both build today
 - [ ] Add a `pre-push` git hook in `.githooks/` that builds both and stops the push if one fails (skip it when no code or `platformio.ini` changed)
 - [ ] Turn the hook on with `git config core.hooksPath .githooks`, and note this in `CLAUDE.md`
 - [ ] Optional, later: also build on GitHub after each push
