@@ -44,7 +44,7 @@ Tasks are in no particular order.
 
 ## Temperature bugs
 - [x] Likely crash on first boot when no config is stored (`cfg->oled` in `main.cpp`)
-- [ ] `wifi` is used before it is created
+- [x] `wifi` is used before it is created
 - [ ] InfluxDB errors such as 401 or 500 are treated as success, so readings are lost
 - [ ] Stored config is ignored when GitHub is unreachable at power-up
 - [ ] Slow config downloads can trigger the 60 s watchdog and cause a restart loop

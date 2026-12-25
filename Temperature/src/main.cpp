@@ -66,13 +66,14 @@ void setup() {
 
   logger.printf("Wakeup cause: %d, forceLoad: %d\n", cause, forceLoad);
   
+  wifi = new WifiController();  // needed for the device ID below
+
   logger.println("Getting configs...");
   ConfigController configCtrl(wifi->getDeviceId(), String(CONFIG_ROOT));
   ConfigData* cfg = configCtrl.load();
   
   // WIFI
   logger.println("WiFi connecting...");
-  wifi = new WifiController();
   if (!wifi->connect(cfg ? &cfg->ip : nullptr)) {
       influx.sendLog("WiFi connection failed", config.name);
       goToDeepSleep(&Colors::Blue, 10);
