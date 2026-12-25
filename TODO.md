@@ -1,0 +1,53 @@
+# TODO
+
+Tasks are in no particular order.
+
+## Shared libraries
+- [ ] Move shared code from `Common/src` into its own folders under `Common/lib` (logger, deepsleep, internet, clock, display)
+- [ ] Add a `library.json` to every library in `Common/lib`, listing its dependencies (only `oled` has one)
+- [ ] Stop treating `Common` as an uploadable project (remove its `platformio.ini` and empty `main.cpp`)
+
+## Header files
+- [ ] Split classes that live only in a `.cpp` into `.h` + `.cpp`: internet, clock, display, LED, InfluxDB
+- [ ] Never `#include` a `.cpp` file (includes `deepsleep.cpp`, which already has a header)
+- [ ] Rename `temperature_sensor calibration.h` (space in the name) and move its data into a `.cpp`
+- [ ] Delete the unused `Temperature/src/bme280_sensor.*`, which duplicates the class in `Common`
+
+## Only the libraries each project needs
+- [ ] Point Temperature and Sandbox at `../Common/lib` only, not `../Common` as well
+- [ ] Remove unneeded entries from `lib_deps`, such as MD_Parola in Temperature
+
+## Versions
+- [ ] Set an exact ESP32 platform version in each active `platformio.ini` (6.5.0 is installed now)
+- [ ] Set exact library versions instead of `^` ranges
+
+## Passwords
+- [ ] Stop tracking `Common/lib/wifi/wifi_config.cpp`, keep the local copy, and fix the path in `Common/.gitignore`
+- [ ] Make `wifi_config.example.cpp` a usable template
+- [ ] Move the passwords in `Temperature/Docker/docker-compose.yml` to `.env`, and add the keys to `.env.example`
+- [ ] Owner: change the Wi-Fi password and upload to all devices again
+- [ ] Owner: change the InfluxDB and Grafana passwords
+
+## Tests
+- [ ] Set up PlatformIO tests that run on the computer, without a device
+- [ ] Test config parsing, sensor type names, calibration offsets and the InfluxDB message format
+
+## Automatic builds
+- [ ] Check that Temperature and Sandbox both build today
+- [ ] Add a `pre-push` git hook in `.githooks/` that builds both and stops the push if one fails (skip it when no code or `platformio.ini` changed)
+- [ ] Turn the hook on with `git config core.hooksPath .githooks`, and note this in `CLAUDE.md`
+- [ ] Optional, later: also build on GitHub after each push
+
+## Temperature bugs
+- [ ] Likely crash on first boot when no config is stored (`cfg->oled` in `main.cpp`)
+- [ ] `wifi` is used before it is created
+- [ ] InfluxDB errors such as 401 or 500 are treated as success, so readings are lost
+- [ ] Stored config is ignored when GitHub is unreachable at power-up
+- [ ] Slow config downloads can trigger the 60 s watchdog and cause a restart loop
+- [ ] Log messages from devices with a space in their name are rejected
+- [ ] Every wake waits up to 5 s for a serial connection
+
+## Temperature accuracy (nodes agree within 0.2 °C)
+- [ ] Run all nodes side by side and measure how much they differ
+- [ ] Try reading the sensor before Wi-Fi is turned on, to reduce heating
+- [ ] Support calibration offsets per device for all sensor types (only BME280 has them)
