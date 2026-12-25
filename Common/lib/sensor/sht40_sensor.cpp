@@ -1,11 +1,12 @@
 #include "sht40_sensor.h"
+#include "i2c_pins.h"
 #include "logger.h"
 
 SHT40Sensor::SHT40Sensor(TwoWire& wire)
   : wire(wire) {}
 
 bool SHT40Sensor::beginImpl() {
-  wire.begin(5, 6);  // SDA=GPIO5, SCL=GPIO6
+  wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
   // safe retry connect
   int attempts = 0;

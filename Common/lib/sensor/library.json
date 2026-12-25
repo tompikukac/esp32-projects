@@ -13,6 +13,9 @@
       "name": "logger"
     },
     {
+      "name": "settings"
+    },
+    {
       "owner": "adafruit",
       "name": "Adafruit SHT31 Library",
       "version": "^2.2.2"

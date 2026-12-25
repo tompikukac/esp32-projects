@@ -12,7 +12,8 @@ common code, not one product. New ESP32 projects are added here as new folders, 
 ## Layout
 - `Common/`: code shared between projects. Not meant to be uploaded.
   - `lib/`: one folder per library, each with a `library.json`: `logger`, `deepsleep`, `internet`, `wifi`, `clock`,
-    `display` (LED matrix), `oled`, `sensor`, `led` (status LED), `influx` (InfluxDB)
+    `display` (LED matrix), `oled`, `sensor`, `led` (status LED), `influx` (InfluxDB),
+    `settings` (network addresses and I2C pins)
 - `Temperature/`: sensor nodes that send readings to InfluxDB, shown in Grafana.
 - `Sandbox/`: for trying out hardware and code on a device.
 - `archive/`: old projects kept for reference, by year. Not built or maintained. `archive/2025` is `tesszt2`, the
@@ -70,7 +71,7 @@ no tests, because they only pass calls on to the hardware libraries.
 ## Sensors
 - SHT30, SHT40, BME280 and BME680, created by `createSensor()` in `Common/lib/sensor/sensor_factory.cpp`.
 - To add one, subclass `TemperatureSensor`, then update `sensor_type.h` and the factory.
-- I2C uses SDA=GPIO5 and SCL=GPIO6. Missing values are NaN.
+- I2C uses SDA=GPIO5 and SCL=GPIO6, set in `Common/lib/settings/i2c_pins.h`. Missing values are NaN.
 
 ## Local secret files (ignored by git)
 - `secrets.h` in the repo root: Wi-Fi name and password, and the InfluxDB token, for all projects. Copy it from

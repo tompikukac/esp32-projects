@@ -1,11 +1,12 @@
 #include "bme680_sensor.h"
+#include "i2c_pins.h"
 #include "sensor_math.h"
 
 BME680Sensor::BME680Sensor(TwoWire& wire)
   : wire(wire) {}
 
 bool BME680Sensor::beginImpl() {
-  wire.begin(5, 6);  // SDA=GPIO5, SCL=GPIO6
+  wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
   if (!bme.begin(0x77, &wire)) {  // change to 0x77 if needed
     return false;

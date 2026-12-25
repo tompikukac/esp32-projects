@@ -1,5 +1,6 @@
 #include "wifi_controller.h"
 #include "logger.h"
+#include "network_settings.h"
 #include "secrets.h"  // in the repo root
 
 WifiController::WifiController() {
@@ -20,10 +21,7 @@ bool WifiController::connect(const IPAddress* ip) {
     if (ip != nullptr && *ip != IPAddress(0,0,0,0)) {
         logger.println("WiFi: setting static IP " + ip->toString());
         IPAddress local_IP = *ip; // from parameter
-        IPAddress gateway(192,168,1,1);  // set your gateway
-        IPAddress subnet(255,255,255,0); // set your subnet mask
-        IPAddress dns(8,8,8,8);
-        WiFi.config(local_IP, gateway, subnet, dns);
+        WiFi.config(local_IP, ROUTER_ADDRESS, SUBNET_MASK, DNS_SERVER);
         delay(50); // optional small delay to settle config
     }
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
