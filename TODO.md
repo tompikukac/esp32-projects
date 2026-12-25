@@ -49,12 +49,19 @@ Tasks are in no particular order.
 - [x] Stored config is ignored when GitHub is unreachable at power-up
 - [x] Slow config downloads can trigger the 60 s watchdog and cause a restart loop
 - [x] Log messages from devices with a space in their name are rejected
-- [ ] Every wake waits up to 5 s for a serial connection
 - [ ] After a failure, wait longer each time (10 s, 20 s, 40 s, up to the normal sleep time) instead of always 10 s, so a lasting error does not keep the board warm
 - [x] "Force loading config" is always logged as `default-device`. Use the stored name, or the device ID if there is none
 - [ ] "WiFi connection failed" is sent over the Wi-Fi that just failed, so it is always lost. Remember the failure and send it after the next successful connection
 - [x] A failed reading is always logged as "BME280 read failed". Log the actual sensor type
 - [ ] BME680 measures twice per reading: `readPressure()` starts a new measurement. Use `bme.pressure` from the first one, which measures temperature, pressure and humidity together. Not caused by warm-up: only the gas heater warms the sensor, and it is off. If gas readings are turned on later, read the temperature before turning the heater on
+
+## Temperature execution time
+Goal: shorter wakes, so the board warms up less and readings are more accurate. A normal wake now has about 11 s of fixed waiting, plus the time to connect and send.
+- [ ] Measure first: log how long each stage takes (start, serial, Wi-Fi, sensor, send)
+- [ ] Serial: every wake waits up to 5 s for a connection. Wait about 0.5 s on normal wakes and keep 5 s at power-on (the monitor may then miss the first lines of a normal wake)
+- [ ] Start: 2 s wait on every normal wake. Check whether it is needed; keep the long wait at power-on, which makes uploading easier
+- [ ] Wi-Fi: 2 s wait after connecting. Try without it
+- [ ] End: about 1.7 s for LED blinking, disconnecting and going to sleep. This is after the measurement, so it matters least
 
 ## Temperature accuracy (nodes agree within 0.2 °C)
 - [ ] Run all nodes side by side and measure how much they differ
