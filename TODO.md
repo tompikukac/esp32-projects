@@ -18,17 +18,19 @@ Tasks are in no particular order.
 - [ ] Remove unneeded entries from `lib_deps`, such as MD_Parola in Temperature
 
 ## Versions
-- [ ] Set an exact ESP32 platform version in each active `platformio.ini` (6.5.0 is installed now)
-- [ ] Set exact library versions instead of `^` ranges
+- [x] Set an exact ESP32 platform version in each active `platformio.ini` (6.5.0 is installed now)
+- [x] Set exact library versions instead of `^` ranges
 
 ## Passwords
 - [x] Stop tracking `Common/lib/wifi/wifi_config.cpp`, keep the local copy, and fix the path in `Common/.gitignore`
 - [x] Make `wifi_config.cpp.example` a usable template
 - [x] Move the passwords in `Temperature/Docker/docker-compose.yml` to `.env`, and add the keys to `.env.example`
-- [ ] Owner: change the Wi-Fi password and upload to all devices again
-- [ ] Owner: change the InfluxDB and Grafana passwords
-- [ ] Owner: add `INFLUXDB_ADMIN_PASSWORD` and `GRAFANA_ADMIN_PASSWORD` to `.env` on the NAS before restarting Docker there
-- [ ] Owner: create a write-only InfluxDB token for the devices (they use the admin token now)
+
+## Password changes (owner, later)
+- [ ] Change the Wi-Fi password and upload to all devices again
+- [ ] Change the InfluxDB and Grafana passwords
+- [ ] Add `INFLUXDB_ADMIN_PASSWORD` and `GRAFANA_ADMIN_PASSWORD` to `.env` on the NAS before restarting Docker there
+- [ ] Create a write-only InfluxDB token for the devices (they use the admin token now)
 
 ## Tests
 - [ ] Set up PlatformIO tests that run on the computer, without a device
