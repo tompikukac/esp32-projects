@@ -23,7 +23,8 @@ Any change in `Common` must be compatible with every project that uses it (Tempe
 Update the projects in the same change if needed, and build all of them. Add new projects to `.githooks/pre-push`.
 
 Projects use the shared libraries through `lib_extra_dirs = ../Common/lib` and include them by file name only, for example
-`#include "logger.h"`. The outside libraries they need go in the project's own `lib_deps`.
+`#include "logger.h"`. List the outside libraries they need in the project's `lib_deps`, using the groups from
+`Common/versions.ini`.
 
 Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; larger ones use `.h` + `.cpp`.
 
@@ -47,8 +48,9 @@ Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; large
 A `pre-push` git hook in `.githooks/` builds Temperature, Sandbox and Clock when code changed, and stops the push if one fails.
 Turn it on once per computer with `git config core.hooksPath .githooks`.
 
-Library versions in `platformio.ini` are exact. Keep the helper libraries at the top of `lib_deps`, or PlatformIO
-downloads a second, newer copy.
+Platform and library versions are exact and live in one file, `Common/versions.ini`. Projects load it with
+`extra_configs` and use the groups they need, such as `${versions.sensor_libs}`. Change versions only there. Keep helper
+libraries first in each group, or PlatformIO downloads a second, newer copy.
 
 There are no automated tests.
 
