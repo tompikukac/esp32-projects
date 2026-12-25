@@ -1,0 +1,67 @@
+#!/bin/bash
+# Builds the active projects before a push and stops the push if one fails.
+# Turn on once per computer:  git config core.hooksPath .githooks
+# Skip in an emergency:       git push --no-verify
+#
+# Note: this builds the files in your folder, including uncommitted changes.
+
+PROJECTS="Temperature Sandbox"
+CODE='^(Common|Temperature|Sandbox)/(.*\.(c|cpp|h|hpp|ini)|.*library\.json)$'
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# Git passes one line per pushed branch: local ref, local commit, remote ref, remote commit
+needs_build=no
+while read -r _ local_sha _ remote_sha; do
+  [[ "$local_sha" =~ ^0+$ ]] && continue   # branch is being deleted
+  if [[ ! "$remote_sha" =~ ^0+$ ]] && git cat-file -e "$remote_sha" 2>/dev/null; then
+    files=$(git diff --name-only --no-renames "$remote_sha" "$local_sha") || exit 1
+  else
+    files=$(git log --name-only --no-renames --format= "$local_sha" --not --remotes) || exit 1
+  fi
+  if grep -qE "$CODE" <<< "$files"; then needs_build=yes; fi
+done
+
+if [ "$needs_build" = no ]; then
+  echo "pre-push: no code changes, skipping build"
+  exit 0
+fi
+
+# VS Code may not have pio on its PATH, so look in the usual place first
+PIO="${PIO:-$HOME/.platformio/penv/bin/pio}"
+[ -x "$PIO" ] || PIO=$(command -v pio)
+if [ -z "$PIO" ]; then
+  echo "pre-push: PlatformIO (pio) not found, push stopped"
+  exit 1
+fi
+
+logs=$(mktemp -d) || exit 1
+trap 'rm -rf "$logs"' EXIT
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
+echo "pre-push: building $PROJECTS ..."
+pids=()
+for project in $PROJECTS; do
+  "$PIO" run -d "$project" > "$logs/$project.log" 2>&1 &
+  pids+=($!)
+done
+
+failed=no
+i=0
+for project in $PROJECTS; do
+  if wait "${pids[$i]}"; then
+    echo "pre-push: $project OK"
+  else
+    failed=yes
+    echo "pre-push: $project FAILED"
+    grep -E 'error' "$logs/$project.log" | head -20
+    echo "--- last lines"
+    tail -10 "$logs/$project.log"
+  fi
+  i=$((i + 1))
+done
+
+if [ "$failed" = yes ]; then
+  echo "pre-push: push stopped. Fix the build and push again."
+  exit 1
+fi

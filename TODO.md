@@ -38,8 +38,8 @@ Tasks are in no particular order.
 
 ## Automatic builds
 - [x] Check that Temperature and Sandbox both build today
-- [ ] Add a `pre-push` git hook in `.githooks/` that builds both and stops the push if one fails (skip it when no code or `platformio.ini` changed)
-- [ ] Turn the hook on with `git config core.hooksPath .githooks`, and note this in `CLAUDE.md`
+- [x] Add a `pre-push` git hook in `.githooks/` that builds both and stops the push if one fails (skip it when no code or `platformio.ini` changed)
+- [x] Turn the hook on with `git config core.hooksPath .githooks`, and note this in `CLAUDE.md`
 - [ ] Optional, later: also build on GitHub after each push
 
 ## Temperature bugs

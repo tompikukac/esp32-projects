@@ -35,6 +35,12 @@ Changes in `Common` must keep `Temperature` and `Sandbox` building.
 - Upload: `pio run -d Temperature -t upload`
 - Serial monitor: `pio device monitor -b 115200`
 
+A `pre-push` git hook in `.githooks/` builds Temperature and Sandbox when code changed, and stops the push if one fails.
+Turn it on once per computer with `git config core.hooksPath .githooks`.
+
+Library versions in `platformio.ini` are exact. Keep the helper libraries at the top of `lib_deps`, or PlatformIO
+downloads a second, newer copy.
+
 There are no automated tests.
 
 ## Temperature
