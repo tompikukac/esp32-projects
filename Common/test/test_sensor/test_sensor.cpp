@@ -158,7 +158,6 @@ void test_sht40_retries_when_starting() {
 }
 
 void test_bme680_measures_once_per_sample() {
-  TEST_IGNORE_MESSAGE("known bug, see TODO: BME680 measures twice");
   BME680Sensor s(Wire);
   s.begin();
   s.read();

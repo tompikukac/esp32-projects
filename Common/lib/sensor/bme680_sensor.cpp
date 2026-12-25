@@ -52,7 +52,7 @@ TemperatureData BME680Sensor::readImpl() {
   }
 
   if (!isnan(bme.pressure)) {
-    data.pressure = seaLevelPressureHpa(bme.readPressure());
+    data.pressure = seaLevelPressureHpa(bme.pressure);
   }
 
   // read GAS data
