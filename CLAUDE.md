@@ -53,8 +53,10 @@ Platform and library versions are exact and live in one file, `Common/versions.i
 libraries first in each group, or PlatformIO downloads a second, newer copy.
 
 Tests run on the computer, without a device: `./run-tests.sh` runs all of them, `pio test -d Common -e native` only those
-for `Common`. They need a C++ compiler on the computer (`xcode-select --install`). Tests are in `Common/test/test_<library>`, and the stand-ins for the Arduino and ESP32
-libraries are in `Common/test/fakes`. So far only `influx` is covered.
+for `Common`. They need a C++ compiler on the computer (`xcode-select --install`). Tests are in `Common/test/test_<library>` and
+`Temperature/test`. The stand-ins for the Arduino, ESP32 and sensor libraries are in `Common/test/fakes`. The Temperature
+tests also check every file in `config/devices`, so run them before pushing a config change. LED, OLED and LED matrix have
+no tests, because they only pass calls on to the hardware libraries.
 
 ## Temperature
 - All work happens in `setup()`, which ends in deep sleep. `loop()` is unused.

@@ -5,7 +5,7 @@ ConfigData::ConfigData()
     : name("default-device"), deepSleepTimeInSec(599), ip(0, 0, 0, 0), sensorType(SensorType::SHT40), oled(false) {}
 
 bool ConfigData::parse(const String& jsonStr) {
-    StaticJsonDocument<200> doc;
+    StaticJsonDocument<512> doc;
     DeserializationError error = deserializeJson(doc, jsonStr);
     if (error) {
         return false;

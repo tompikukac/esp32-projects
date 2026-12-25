@@ -18,6 +18,7 @@ ConfigData* ConfigController::load() {
 
 ConfigData& ConfigController::forceLoad() {
     static ConfigData config;
+    config = ConfigData();  // start clean if called again
     storage.begin();
     ConfigData* stored = storage.loadConfig();  // nullptr on a new device
     int attempts = stored != nullptr ? 2 : 5;  // a new device cannot work without a config

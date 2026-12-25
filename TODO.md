@@ -44,11 +44,12 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [ ] Owner: install Apple's command line tools (`xcode-select --install`). Without them this Mac cannot compile tests
 - [x] Set up the tests in `Common/test`, run with `pio test -d Common -e native`
 - [x] influx: message format, names with spaces, 204 is success, 401 and 500 are failures, no Wi-Fi
-- [ ] sensor: calibration offsets, missing values, sensor type names, creating the right sensor, BME680 measures only once
-- [ ] internet: number of attempts, failed and empty downloads, watchdog reset before each attempt
-- [ ] Temperature config: reading the JSON, and using the stored config when a download fails
-- [ ] wifi: fixed or automatic address, 15 s timeout, device ID format
-- [ ] clock: time calculation and formatting
+- [x] sensor: calibration offsets, missing values, sensor type names, creating the right sensor (the test for "BME680 measures only once" is skipped until that bug is fixed)
+- [x] internet: number of attempts, failed and empty downloads, watchdog reset before each attempt
+- [x] Temperature config: reading the JSON, and using the stored config when a download fails
+- [x] wifi: fixed or automatic address, 15 s timeout, device ID format
+- [x] clock: time calculation and formatting
+- [x] deepsleep, logger, Temperature's InfluxDB message, and all device config files in `Temperature/config/devices`
 - [ ] Later: run the tests in the `pre-push` hook
 
 ## Automatic builds
@@ -69,6 +70,10 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [ ] "WiFi connection failed" is sent over the Wi-Fi that just failed, so it is always lost. Remember the failure and send it after the next successful connection
 - [x] A failed reading is always logged as "BME280 read failed". Log the actual sensor type
 - [ ] BME680 measures twice per reading: `readPressure()` starts a new measurement. Use `bme.pressure` from the first one, which measures temperature, pressure and humidity together. Not caused by warm-up: only the gas heater warms the sensor, and it is off. If gas readings are turned on later, read the temperature before turning the heater on
+
+## Clock bugs (in `Common`)
+- [ ] If the network time cannot be loaded, `getTime()` returns random values and Clock shows a wrong time. Report the failure and try again
+- [ ] Clock gets the time only once, at start. It drifts, and jumps to a wrong time after about 49.7 days, when `millis()` starts again from 0. Get the time again regularly, for example once a day
 
 ## Temperature execution time
 Goal: shorter wakes, so the board warms up less and readings are more accurate. A normal wake now has about 11 s of fixed waiting, plus the time to connect and send.
