@@ -23,6 +23,9 @@ Esp32C3ZeroLed statusLed(10,4);
 WifiController* wifi;
 ConfigData config;
 DeepSleep deepSleep;
+
+// Failed Wi-Fi connections not reported yet. Survives deep sleep, but not a reset or power loss.
+RTC_DATA_ATTR static uint32_t unreportedWifiFailures = 0;
 // BME280Sensor sensor(4, 5);
 
 OledDisplay oled;
@@ -81,10 +84,15 @@ void setup() {
   // WIFI
   logger.println("WiFi connecting...");
   if (!wifi->connect(cfg ? &cfg->ip : nullptr)) {
-      influx.sendLog("WiFi connection failed", logName);
+      unreportedWifiFailures++;  // cannot be sent without Wi-Fi, so it is reported after the next connection
+      logger.println("WiFi connection failed");
       sleepAfterFailure(&Colors::Blue, cfg ? cfg->deepSleepTimeInSec : config.deepSleepTimeInSec);
   }
   delay(2000);  
+  if (unreportedWifiFailures > 0 &&
+      influx.sendLog("WiFi connection failed, times: " + String(unreportedWifiFailures), logName)) {
+    unreportedWifiFailures = 0;  // kept if sending failed, so it is tried again on the next wake
+  }
   if (cfg == nullptr || forceLoad) {
     influx.sendLog("Force loading config", logName);
     config = configCtrl.forceLoad();

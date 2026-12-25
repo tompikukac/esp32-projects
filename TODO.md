@@ -41,6 +41,7 @@ Tasks are in no particular order.
 
 ## Tests
 Tests run on the computer, without a device. Small fakes stand in for the Arduino, Wi-Fi, web and sensor libraries. They check our own logic, not real hardware, timing or accuracy.
+- [ ] Later, when a device is available: run Temperature on a real node and check Wi-Fi, config download, sensor reading, sending and sleep over a few wakes. None of the 2026 cleanup has run on a device yet
 - [ ] Owner: install Apple's command line tools (`xcode-select --install`). Without them this Mac cannot compile tests
 - [x] Set up the tests in `Common/test`, run with `pio test -d Common -e native`
 - [x] influx: message format, names with spaces, 204 is success, 401 and 500 are failures, no Wi-Fi
@@ -67,7 +68,7 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [x] Log messages from devices with a space in their name are rejected
 - [x] After a failure, wait longer each time (10 s, 20 s, 40 s, up to the normal sleep time) instead of always 10 s, so a lasting error does not keep the board warm
 - [x] "Force loading config" is always logged as `default-device`. Use the stored name, or the device ID if there is none
-- [ ] "WiFi connection failed" is sent over the Wi-Fi that just failed, so it is always lost. Remember the failure and send it after the next successful connection
+- [x] "WiFi connection failed" is sent over the Wi-Fi that just failed, so it is always lost. Remember the failure and send it after the next successful connection
 - [x] A failed reading is always logged as "BME280 read failed". Log the actual sensor type
 - [x] BME680 measures twice per reading: `readPressure()` starts a new measurement. Use `bme.pressure` from the first one, which measures temperature, pressure and humidity together. Not caused by warm-up: only the gas heater warms the sensor, and it is off. If gas readings are turned on later, read the temperature before turning the heater on
 
