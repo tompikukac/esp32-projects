@@ -68,7 +68,7 @@ There are no automated tests.
 - To add one, subclass `TemperatureSensor`, then update `sensor_type.h` and the factory.
 - I2C uses SDA=GPIO5 and SCL=GPIO6. Missing values are NaN.
 
-## Local secret files
-- `Temperature/src/secret.h` and `Sandbox/src/secret.h`: copy from `secret.h.example`.
-- `Temperature/Docker/.env`: copy from `.env.example`.
-- `Common/lib/wifi/wifi_config.cpp`: Wi-Fi credentials, copy from `wifi_config.cpp.example`.
+## Local secret files (ignored by git)
+- `secrets.h` in the repo root: Wi-Fi name and password, and the InfluxDB token, for all projects. Copy it from
+  `secrets.h.example`. Projects find it through `${versions.secrets_flags}` in `build_flags`; use `#include "secrets.h"`.
+- `Temperature/Docker/.env`: copy from `.env.example`. It stays next to `docker-compose.yml`, where Docker looks for it.

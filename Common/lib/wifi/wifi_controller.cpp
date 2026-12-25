@@ -1,5 +1,6 @@
 #include "wifi_controller.h"
 #include "logger.h"
+#include "secrets.h"  // in the repo root
 
 WifiController::WifiController() {
     WiFi.mode(WIFI_STA);

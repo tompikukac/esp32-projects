@@ -1,6 +1,0 @@
-// Copy this file to wifi_config.cpp and fill in your network.
-// wifi_config.cpp is ignored by git.
-#include "wifi_config.h"
-
-const char* WIFI_SSID     = "YourNetworkName";
-const char* WIFI_PASSWORD = "YourSecretPassword";

@@ -8,7 +8,8 @@ Tasks are in no particular order.
 - [x] Move the status LED and the general InfluxDB code into `Common`
 - [x] Discuss which other parts should move into `Common`
 - [x] Keep platform and library versions in one shared file, `Common/versions.ini`
-- [ ] Put the InfluxDB address, router address and DNS server in one shared settings file, and the InfluxDB token in a shared file that git ignores (like `wifi_config.cpp`)
+- [x] Keep the Wi-Fi details and InfluxDB token in one file in the repo root, `secrets.h`, ignored by git
+- [ ] Put the InfluxDB address, router address and DNS server in one shared settings file
 - [ ] Define the I2C pins (SDA 5, SCL 6) once, instead of in all four sensors and the OLED
 - [ ] Averaging (`calcAVG`): goes into the shared `TemperatureSensor` class, see "Temperature accuracy"
 - [ ] Growing retry delay: write it in `Common` next to deep sleep, see "Temperature bugs"

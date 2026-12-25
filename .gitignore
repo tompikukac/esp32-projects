@@ -6,3 +6,4 @@
 src/wifi_config.cpp
 .DS_Store
 @eaDir/
+/secrets.h

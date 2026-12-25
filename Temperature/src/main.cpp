@@ -5,7 +5,7 @@
 #include "deepsleep.h"
 #include "config/config_data.h"
 #include "config/config_controller.h"
-#include "secret.h"
+#include "secrets.h"  // in the repo root
 #include "influxdb_controller.h"
 #include "logger.h"
 #include <esp_task_wdt.h>
@@ -16,7 +16,7 @@
 
 #define CONFIG_ROOT "https://raw.githubusercontent.com/tompikukac/esp32-projects/main/Temperature/config/devices/"
 
-InfluxController influx("http://192.168.1.111:8086", "szlab", "esp32", influxToken);
+InfluxController influx("http://192.168.1.111:8086", "szlab", "esp32", INFLUX_TOKEN);
 
 Esp32C3ZeroLed statusLed(10,4);
 
