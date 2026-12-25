@@ -15,6 +15,8 @@ common code, not one product. New ESP32 projects are added here as new folders, 
     `display` (LED matrix), `oled`, `sensor`, `led` (status LED), `influx` (InfluxDB)
 - `Temperature/`: sensor nodes that send readings to InfluxDB, shown in Grafana.
 - `Sandbox/`: for trying out hardware and code on a device.
+- `archive/`: old projects kept for reference, by year. Not built or maintained. `archive/2025` is `tesszt2`, the
+  ESP8266 predecessor of Temperature.
 - `Clock/`: LED matrix clock. Frozen: no work on it. It no longer builds, because it includes shared files by their old
   names.
 

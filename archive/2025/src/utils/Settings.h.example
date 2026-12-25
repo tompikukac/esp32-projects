@@ -1,0 +1,6 @@
+#define WIFI_USERNAME "YourNetworkName"
+#define WIFI_PASSWORD "YourSecretPassword"
+
+#define GRAPHITE_DEVICE_NAME "haloszoba_virag"
+#define GRAPHITE_IP IPAddress(192,168,1,164)
+#define GRAPHITE_PORT 2003

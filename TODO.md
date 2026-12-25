@@ -54,4 +54,5 @@ Tasks are in no particular order.
 ## Temperature accuracy (nodes agree within 0.2 °C)
 - [ ] Run all nodes side by side and measure how much they differ
 - [ ] Try reading the sensor before Wi-Fi is turned on, to reduce heating
+- [ ] Power the sensor only while measuring, so it does not warm itself (needs the sensor wired to a switchable pin; see `PowerSwitch` in `archive/2025`)
 - [ ] Support calibration offsets per device for all sensor types (only BME280 has them)
