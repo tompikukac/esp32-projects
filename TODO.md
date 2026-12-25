@@ -56,3 +56,14 @@ Tasks are in no particular order.
 - [ ] Try reading the sensor before Wi-Fi is turned on, to reduce heating
 - [ ] Power the sensor only while measuring, so it does not warm itself (needs the sensor wired to a switchable pin; see `PowerSwitch` in `archive/2025`)
 - [ ] Support calibration offsets per device for all sensor types (only BME280 has them)
+
+### Lost from the old BME280 code (`Temperature/src/bme280_sensor.*`)
+Suggestion: add these once in the shared `TemperatureSensor` class, so all four sensor types get them.
+- [ ] Averaging: `read()` takes several samples and averages them without the highest and lowest (see `calcAVG` in `archive/2025/src/Utils.cpp`). The old code averaged 5 samples, 1 s apart; now only one reading is used
+- [ ] Range checks: drop impossible values. The old limits were -40 to 85 °C, 0 to 100 % and 300 to 1100 hPa; now only missing values are caught
+- [ ] Start retries: `begin()` tries up to 5 times. Now only SHT40 retries
+
+### Possible BME280 problem (confirm on a device)
+- [ ] The reading is probably taken before the first measurement with our settings (8x averaging, filter X4) is finished, so it comes from the library's startup settings (16x, no filter). The filter also has no effect with one reading per wake.
+  - Check: on one device, compare a reading taken right after `begin()` with one taken 100 ms later
+  - Suggestion: wait about 100 ms after `setSampling()`, or use forced mode (`MODE_FORCED` with `takeForcedMeasurement()`), which waits for a new measurement each time and lets the sensor sleep in between, so it warms up less. Turn the filter off and use the shared averaging instead
