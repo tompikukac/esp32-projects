@@ -52,7 +52,9 @@ Platform and library versions are exact and live in one file, `Common/versions.i
 `extra_configs` and use the groups they need, such as `${versions.sensor_libs}`. Change versions only there. Keep helper
 libraries first in each group, or PlatformIO downloads a second, newer copy.
 
-There are no automated tests.
+Tests run on the computer, without a device: `./run-tests.sh` runs all of them, `pio test -d Common -e native` only those
+for `Common`. They need a C++ compiler on the computer (`xcode-select --install`). Tests are in `Common/test/test_<library>`, and the stand-ins for the Arduino and ESP32
+libraries are in `Common/test/fakes`. So far only `influx` is covered.
 
 ## Temperature
 - All work happens in `setup()`, which ends in deep sleep. `loop()` is unused.

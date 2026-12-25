@@ -14,7 +14,7 @@ Tasks are in no particular order.
 - [x] Sea-level pressure: one shared function, `sensor_math.h`, instead of a copy in BME280 and BME680
 - [x] Averaging (`calcAVG`): goes into the shared `TemperatureSensor` class, see "Temperature accuracy"
 - [x] Growing retry delay: write it in `Common` next to deep sleep, see "Temperature bugs"
-- [ ] Make the device config code general and move it to `Common`, once a second project needs it
+- [x] Device config: decided to leave it in Temperature
 
 ## Header files
 - [x] Give every class a header: `.h` only for clock, display and LED; `.h` + `.cpp` for internet and InfluxDB
@@ -42,8 +42,8 @@ Tasks are in no particular order.
 ## Tests
 Tests run on the computer, without a device. Small fakes stand in for the Arduino, Wi-Fi, web and sensor libraries. They check our own logic, not real hardware, timing or accuracy.
 - [ ] Owner: install Apple's command line tools (`xcode-select --install`). Without them this Mac cannot compile tests
-- [ ] Set up the tests in `Common/test`, run with `pio test -d Common -e native`
-- [ ] influx: message format, names with spaces, 204 is success, 401 and 500 are failures, no Wi-Fi
+- [x] Set up the tests in `Common/test`, run with `pio test -d Common -e native`
+- [x] influx: message format, names with spaces, 204 is success, 401 and 500 are failures, no Wi-Fi
 - [ ] sensor: calibration offsets, missing values, sensor type names, creating the right sensor, BME680 measures only once
 - [ ] internet: number of attempts, failed and empty downloads, watchdog reset before each attempt
 - [ ] Temperature config: reading the JSON, and using the stored config when a download fails
