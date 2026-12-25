@@ -39,8 +39,16 @@ Tasks are in no particular order.
 - [ ] Create a write-only InfluxDB token for the devices (they use the admin token now)
 
 ## Tests
-- [ ] Set up PlatformIO tests that run on the computer, without a device
-- [ ] Test config parsing, sensor type names, calibration offsets and the InfluxDB message format
+Tests run on the computer, without a device. Small fakes stand in for the Arduino, Wi-Fi, web and sensor libraries. They check our own logic, not real hardware, timing or accuracy.
+- [ ] Owner: install Apple's command line tools (`xcode-select --install`). Without them this Mac cannot compile tests
+- [ ] Set up the tests in `Common/test`, run with `pio test -d Common -e native`
+- [ ] influx: message format, names with spaces, 204 is success, 401 and 500 are failures, no Wi-Fi
+- [ ] sensor: calibration offsets, missing values, sensor type names, creating the right sensor, BME680 measures only once
+- [ ] internet: number of attempts, failed and empty downloads, watchdog reset before each attempt
+- [ ] Temperature config: reading the JSON, and using the stored config when a download fails
+- [ ] wifi: fixed or automatic address, 15 s timeout, device ID format
+- [ ] clock: time calculation and formatting
+- [ ] Later: run the tests in the `pre-push` hook
 
 ## Automatic builds
 - [x] Check that Temperature and Sandbox both build today
