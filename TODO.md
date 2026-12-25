@@ -19,7 +19,7 @@ Tasks are in no particular order.
 ## Header files
 - [x] Give every class a header: `.h` only for clock, display and LED; `.h` + `.cpp` for internet and InfluxDB
 - [x] Never `#include` a `.cpp` file
-- [ ] Rename `temperature_sensor calibration.h` (space in the name) and move its data into a `.cpp`
+- [x] Rename `temperature_sensor calibration.h` (space in the name) and move its data into a `.cpp`
 
 ## Only the libraries each project needs
 - [x] Point Temperature, Sandbox and Clock at `../Common/lib` only, not `../Common` as well

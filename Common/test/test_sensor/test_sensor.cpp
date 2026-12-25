@@ -1,10 +1,9 @@
 #include <unity.h>
 #include <vector>
+#include "sensor_calibration.h"
 #include "sensor_factory.h"
 #include "sensor_math.h"
 #include "fake_sensor_chip.h"
-
-TemperatureData getCalibration(uint32_t id);  // defined in the calibration header
 
 void setUp() { fakeChip = FakeChip(); Wire = TwoWire(); fakeMillis() = 0; }
 void tearDown() {}

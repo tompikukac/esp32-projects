@@ -1,5 +1,4 @@
-#pragma once
-#include "temperature_sensor.h"
+#include "sensor_calibration.h"
 #include <cmath>
 
 struct CalibrationEntry {
@@ -7,12 +6,12 @@ struct CalibrationEntry {
     TemperatureData offset;
 };
 
-CalibrationEntry calTable[] = {
+static const CalibrationEntry calTable[] = {
     { 3896736704, { 0.15,  9.0,  -0.5, NAN } },
     { 3049729653, { 0.05, -0.1, -0.38, NAN } }
 };
 
-const int calCount = sizeof(calTable) / sizeof(calTable[0]);
+static const int calCount = sizeof(calTable) / sizeof(calTable[0]);
 
 TemperatureData getCalibration(uint32_t id) {
     for (int i = 0; i < calCount; i++) {

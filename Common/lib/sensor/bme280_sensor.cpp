@@ -1,6 +1,6 @@
 #include "bme280_sensor.h"
 #include "i2c_pins.h"
-#include "temperature_sensor calibration.h"
+#include "sensor_calibration.h"
 #include "sensor_math.h"
 
 BME280Sensor::BME280Sensor(TwoWire& wire)
