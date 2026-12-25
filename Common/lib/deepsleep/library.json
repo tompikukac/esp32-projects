@@ -1,0 +1,16 @@
+{
+  "name": "deepsleep",
+  "version": "1.0.0",
+  "description": "Deep sleep and light sleep helpers",
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
+  "dependencies": [
+    {
+      "name": "logger"
+    }
+  ]
+}

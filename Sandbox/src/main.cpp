@@ -1,9 +1,9 @@
 #include <Wire.h>
 #include <Arduino.h>
 
-#include "oled/oled_display.h"
-#include "sensor/temperature_sensor.h"
-#include "sensor/sensor_factory.h"
+#include "oled_display.h"
+#include "temperature_sensor.h"
+#include "sensor_factory.h"
 
 OledDisplay oled;
 // WifiControllerB* wifi;

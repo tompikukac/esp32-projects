@@ -1,0 +1,36 @@
+{
+  "name": "temperature-sensors",
+  "version": "1.0.0",
+  "description": "SHT30, SHT40, BME280 and BME680 behind one interface",
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
+  "dependencies": [
+    {
+      "name": "logger"
+    },
+    {
+      "owner": "adafruit",
+      "name": "Adafruit SHT31 Library",
+      "version": "^2.2.2"
+    },
+    {
+      "owner": "adafruit",
+      "name": "Adafruit SHT4x Library",
+      "version": "^1.0.5"
+    },
+    {
+      "owner": "adafruit",
+      "name": "Adafruit BME280 Library",
+      "version": "^2.3.0"
+    },
+    {
+      "owner": "adafruit",
+      "name": "Adafruit BME680 Library",
+      "version": "^2.0.5"
+    }
+  ]
+}

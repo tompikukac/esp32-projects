@@ -1,6 +1,6 @@
 #pragma once
 #include <Arduino.h>
-#include "sensor/temperature_sensor.h"
+#include "temperature_sensor.h"
 
 class InfluxController {
 public:

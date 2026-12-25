@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include "esp32_c3_zero_led.h"
 
-#include "wifi/wifi_controller.h"
+#include "wifi_controller.h"
 #include "deepsleep.h"
 #include "config/config_data.h"
 #include "config/config_controller.h"
@@ -9,9 +9,9 @@
 #include "influxdb_controller.h"
 #include "logger.h"
 #include <esp_task_wdt.h>
-#include "oled/oled_display.h"
-#include "sensor/temperature_sensor.h"
-#include "sensor/sensor_factory.h"
+#include "oled_display.h"
+#include "temperature_sensor.h"
+#include "sensor_factory.h"
 #include <WiFi.h>
 
 #define CONFIG_ROOT "https://raw.githubusercontent.com/tompikukac/esp32-projects/main/Temperature/config/devices/"

@@ -6,6 +6,6 @@
 #include "bme280_sensor.h"
 #include "bme680_sensor.h"
 #include <Wire.h>
-#include "sensor/sensor_type.h"
+#include "sensor_type.h"
 
 TemperatureSensor* createSensor(SensorType type, TwoWire& wire);

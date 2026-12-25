@@ -11,14 +11,17 @@ common code, not one product. New ESP32 projects are added here as new folders, 
 
 ## Layout
 - `Common/`: code shared between projects. Not meant to be uploaded.
-  - `lib/`: `oled`, `sensor`, `wifi`, `internet`
-  - `src/`: logger, deep sleep, clock, display
+  - `lib/`: one folder per library, each with a `library.json`: `logger`, `deepsleep`, `internet`, `wifi`, `clock`,
+    `display` (LED matrix), `oled`, `sensor`
 - `Temperature/`: sensor nodes that send readings to InfluxDB, shown in Grafana.
 - `Sandbox/`: for trying out hardware and code on a device.
 - `Clock/`: LED matrix clock. Frozen: no work on it. It no longer builds, because it includes shared files by their old
   names.
 
 Changes in `Common` must keep `Temperature` and `Sandbox` building.
+
+Projects use the shared libraries through `lib_extra_dirs = ../Common/lib` and include them by file name only, for example
+`#include "logger.h"`. The outside libraries they need go in the project's own `lib_deps`.
 
 Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; larger ones use `.h` + `.cpp`.
 
@@ -30,6 +33,7 @@ Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; large
 
 ## Working rules
 - Ask for approval before any extensive work, including long investigations.
+- Never remove code, files or libraries just because they look unused. Some are placeholders or kept for later. Ask first.
 - Ask before uploading to a device.
 - Never commit or print credentials.
 

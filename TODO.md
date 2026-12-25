@@ -3,19 +3,17 @@
 Tasks are in no particular order.
 
 ## Shared libraries
-- [ ] Move shared code from `Common/src` into its own folders under `Common/lib` (logger, deepsleep, clock, display; internet is done)
-- [ ] Add a `library.json` to every library in `Common/lib`, listing its dependencies (only `oled` has one)
-- [ ] Stop treating `Common` as an uploadable project (remove its `platformio.ini` and empty `main.cpp`)
+- [x] Move shared code from `Common/src` into its own folders under `Common/lib`
+- [x] Add a `library.json` to every library in `Common/lib`, listing its dependencies
+- [ ] Discuss which other parts should move into `Common`
 
 ## Header files
 - [x] Give every class a header: `.h` only for clock, display and LED; `.h` + `.cpp` for internet and InfluxDB
 - [x] Never `#include` a `.cpp` file (Clock still does; it is frozen and no longer builds)
 - [ ] Rename `temperature_sensor calibration.h` (space in the name) and move its data into a `.cpp`
-- [ ] Delete the unused `Temperature/src/bme280_sensor.*`, which duplicates the class in `Common`
 
 ## Only the libraries each project needs
-- [ ] Point Temperature and Sandbox at `../Common/lib` only, not `../Common` as well
-- [ ] Remove unneeded entries from `lib_deps`, such as MD_Parola in Temperature
+- [x] Point Temperature and Sandbox at `../Common/lib` only, not `../Common` as well
 
 ## Versions
 - [x] Set an exact ESP32 platform version in each active `platformio.ini` (6.5.0 is installed now)

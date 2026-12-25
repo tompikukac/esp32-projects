@@ -1,7 +1,7 @@
 #pragma once
 #include <ArduinoJson.h>
 #include <IPAddress.h>
-#include "sensor/sensor_type.h"
+#include "sensor_type.h"
 
 class ConfigData {
 public:

@@ -2,7 +2,7 @@
 
 #include "config_data.h"
 #include "config_storage.h"
-#include "internet/internet_services.h"
+#include "internet_services.h"
 
 class ConfigController {
     ConfigStorage storage;

@@ -1,5 +1,5 @@
 #include "config_data.h"
-#include "sensor/sensor_type.h"
+#include "sensor_type.h"
 
 ConfigData::ConfigData()
     : name("default-device"), deepSleepTimeInSec(599), ip(0, 0, 0, 0), sensorType(SensorType::SHT40), oled(false) {}

@@ -1,6 +1,6 @@
 #include "config_storage.h"
 #include "config_data.h"
-#include "sensor/sensor_type.h"
+#include "sensor_type.h"
 
 void ConfigStorage::begin() {
     preferences.begin("config", false);

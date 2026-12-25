@@ -1,0 +1,12 @@
+{
+  "name": "clock",
+  "version": "1.0.0",
+  "description": "Keeps time between network syncs and formats it",
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
+  "dependencies": []
+}
