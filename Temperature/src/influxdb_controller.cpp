@@ -1,65 +1,17 @@
 #include "influxdb_controller.h"
-#include <WiFi.h>
-#include <HTTPClient.h>
 #include "logger.h"
 
 InfluxController::InfluxController(const char* host, const char* org, const char* bucket, const char* token)
-  : _host(host), _org(org), _bucket(bucket), _token(token) {}
+  : InfluxClient(host, org, token), _bucket(bucket) {}
 
 boolean InfluxController::send(const TemperatureData& data, const String& name) {
-    if (WiFi.status() != WL_CONNECTED) {
-        logger.println("WiFi not connected");
+    if (!isConnected()) {
         return false;
     }
-
-    HTTPClient http;
-    String url = String(_host) + "/api/v2/write?org=" + _org + "&bucket=" + _bucket + "&precision=s";
-    http.begin(url);
-    http.addHeader("Authorization", String("Token ") + _token);
-    http.addHeader("Content-Type", "text/plain");
 
     String payload = buildPayload(data, name);
     logger.println("Sending to InfluxDB: " + payload);
-
-    int code = http.POST(payload);
-    if (code > 0) {
-        logger.printf("InfluxDB response: %d\n", code);
-        http.end();
-        return true;
-    } else {
-        logger.printf("InfluxDB POST error: %s\n", http.errorToString(code).c_str());
-        http.end();
-        return false;
-    }
-}
-
-boolean InfluxController::sendLog(const String& message, const String& name) {
-    if (WiFi.status() != WL_CONNECTED) {
-        logger.println("WiFi not connected");
-        return false;
-    }
-
-    logger.println(message);
-
-    HTTPClient http;
-    String url = String(_host) + "/api/v2/write?org=" + _org + "&bucket=esp32logs&precision=s";
-
-    http.begin(url);
-    http.addHeader("Authorization", String("Token ") + _token);
-    http.addHeader("Content-Type", "text/plain");
-
-    String payload = buildLogPayload(message, name);
-
-    int code = http.POST(payload);
-    if (code > 0) {
-        logger.printf("InfluxDB log response: %d\n", code);
-        http.end();
-        return true;
-    } else {
-        logger.printf("InfluxDB POST error: %s\n", http.errorToString(code).c_str());
-        http.end();
-        return false;
-    }
+    return write(_bucket, payload);
 }
 
 String InfluxController::buildPayload(const TemperatureData& data, const String& name) {
@@ -93,11 +45,4 @@ String InfluxController::buildPayload(const TemperatureData& data, const String&
     }
 
     return payload;
-}
-
-String InfluxController::buildLogPayload(const String& message, const String& name) {
-    String safe = message;
-    safe.replace("\"", "\\\""); // escape quotes
-
-    return "logs,name=" + name + " message=\"" + safe + "\"";
 }

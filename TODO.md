@@ -5,7 +5,9 @@ Tasks are in no particular order.
 ## Shared libraries
 - [x] Move shared code from `Common/src` into its own folders under `Common/lib`
 - [x] Add a `library.json` to every library in `Common/lib`, listing its dependencies
+- [x] Move the status LED and the general InfluxDB code into `Common`
 - [ ] Discuss which other parts should move into `Common`
+- [ ] Make the device config code general and move it to `Common`, once a second project needs it
 
 ## Header files
 - [x] Give every class a header: `.h` only for clock, display and LED; `.h` + `.cpp` for internet and InfluxDB

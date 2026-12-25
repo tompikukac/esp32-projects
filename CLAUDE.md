@@ -12,7 +12,7 @@ common code, not one product. New ESP32 projects are added here as new folders, 
 ## Layout
 - `Common/`: code shared between projects. Not meant to be uploaded.
   - `lib/`: one folder per library, each with a `library.json`: `logger`, `deepsleep`, `internet`, `wifi`, `clock`,
-    `display` (LED matrix), `oled`, `sensor`
+    `display` (LED matrix), `oled`, `sensor`, `led` (status LED), `influx` (InfluxDB)
 - `Temperature/`: sensor nodes that send readings to InfluxDB, shown in Grafana.
 - `Sandbox/`: for trying out hardware and code on a device.
 - `Clock/`: LED matrix clock. Frozen: no work on it. It no longer builds, because it includes shared files by their old

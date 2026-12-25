@@ -1,0 +1,26 @@
+#pragma once
+#include <Arduino.h>
+
+// Sends data to InfluxDB 2. Projects build their own data lines, see
+// Temperature/src/influxdb_controller.h for an example.
+class InfluxClient {
+public:
+  InfluxClient(const char* host, const char* org, const char* token);
+
+  // Writes one or more lines in InfluxDB line protocol.
+  boolean write(const String& bucket, const String& lines);
+
+  // Writes a log message to the "esp32logs" bucket.
+  boolean sendLog(const String& message, const String& name);
+
+protected:
+  // Also logs a message when Wi-Fi is not connected.
+  boolean isConnected();
+
+private:
+  const char* _host;
+  const char* _org;
+  const char* _token;
+
+  String buildLogPayload(const String& message, const String& name);
+};
