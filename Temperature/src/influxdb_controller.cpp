@@ -15,9 +15,7 @@ boolean InfluxController::send(const TemperatureData& data, const String& name) 
 }
 
 String InfluxController::buildPayload(const TemperatureData& data, const String& name) {
-    String safeName = name;
-    safeName.replace(" ", "\\ ");
-    String payload = "environment,name=" + safeName;
+    String payload = "environment,name=" + escapeTag(name);
     bool firstField = true;
 
     if (!isnan(data.temperature)) {

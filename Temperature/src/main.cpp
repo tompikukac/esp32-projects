@@ -71,16 +71,17 @@ void setup() {
   logger.println("Getting configs...");
   ConfigController configCtrl(wifi->getDeviceId(), String(CONFIG_ROOT));
   ConfigData* cfg = configCtrl.load();
+  String logName = cfg ? cfg->name : wifi->getDeviceId();  // until the config is loaded
   
   // WIFI
   logger.println("WiFi connecting...");
   if (!wifi->connect(cfg ? &cfg->ip : nullptr)) {
-      influx.sendLog("WiFi connection failed", config.name);
+      influx.sendLog("WiFi connection failed", logName);
       goToDeepSleep(&Colors::Blue, 10);
   }
   delay(2000);  
   if (cfg == nullptr || forceLoad) {
-    influx.sendLog("Force loading config", config.name);
+    influx.sendLog("Force loading config", logName);
     config = configCtrl.forceLoad();
     esp_task_wdt_reset();  // downloads can be slow, give the measurement its full time
   } else {
@@ -122,7 +123,7 @@ void setup() {
   logger.println("TEMP:" + tempStr + " HUM:" + humidityStr);
 
   if (!data.isValid()) {
-    influx.sendLog("BME280 read failed", config.name);
+    influx.sendLog(String(SensorTypeHelper::sensorTypeToString(config.sensorType)) + " read failed", config.name);
     goToDeepSleep(&Colors::Lime, 10);
   }
   logger.printf("T: %.2f C, H: %.2f %%, P: %.2f hPa\n", data.temperature, data.humidity, data.pressure);

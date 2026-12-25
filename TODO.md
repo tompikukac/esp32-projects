@@ -48,12 +48,12 @@ Tasks are in no particular order.
 - [x] InfluxDB errors such as 401 or 500 are treated as success, so readings are lost
 - [x] Stored config is ignored when GitHub is unreachable at power-up
 - [x] Slow config downloads can trigger the 60 s watchdog and cause a restart loop
-- [ ] Log messages from devices with a space in their name are rejected
+- [x] Log messages from devices with a space in their name are rejected
 - [ ] Every wake waits up to 5 s for a serial connection
 - [ ] After a failure, wait longer each time (10 s, 20 s, 40 s, up to the normal sleep time) instead of always 10 s, so a lasting error does not keep the board warm
-- [ ] "Force loading config" is always logged as `default-device`. Use the stored name, or the device ID if there is none
+- [x] "Force loading config" is always logged as `default-device`. Use the stored name, or the device ID if there is none
 - [ ] "WiFi connection failed" is sent over the Wi-Fi that just failed, so it is always lost. Remember the failure and send it after the next successful connection
-- [ ] A failed reading is always logged as "BME280 read failed". Log the actual sensor type
+- [x] A failed reading is always logged as "BME280 read failed". Log the actual sensor type
 - [ ] BME680 measures twice per reading: `readPressure()` starts a new measurement. Use `bme.pressure` from the first one, which measures temperature, pressure and humidity together. Not caused by warm-up: only the gas heater warms the sensor, and it is off. If gas readings are turned on later, read the temperature before turning the heater on
 
 ## Temperature accuracy (nodes agree within 0.2 °C)

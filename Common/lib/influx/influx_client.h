@@ -18,6 +18,9 @@ protected:
   // Also logs a message when Wi-Fi is not connected.
   boolean isConnected();
 
+  // Escapes characters that have a special meaning in tag values, such as spaces in names.
+  static String escapeTag(const String& value);
+
 private:
   const char* _host;
   const char* _org;

@@ -49,9 +49,17 @@ boolean InfluxClient::sendLog(const String& message, const String& name) {
     return write("esp32logs", buildLogPayload(message, name));
 }
 
+String InfluxClient::escapeTag(const String& value) {
+    String safe = value;
+    safe.replace(" ", "\\ ");
+    safe.replace(",", "\\,");
+    safe.replace("=", "\\=");
+    return safe;
+}
+
 String InfluxClient::buildLogPayload(const String& message, const String& name) {
     String safe = message;
     safe.replace("\"", "\\\""); // escape quotes
 
-    return "logs,name=" + name + " message=\"" + safe + "\"";
+    return "logs,name=" + escapeTag(name) + " message=\"" + safe + "\"";
 }
