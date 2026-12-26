@@ -42,7 +42,7 @@ Tasks are in no particular order.
 ## Tests
 Tests run on the computer, without a device. Small fakes stand in for the Arduino, Wi-Fi, web and sensor libraries. They check our own logic, not real hardware, timing or accuracy.
 - [ ] Later, when a device is available: run Temperature on a real node and check Wi-Fi, config download, sensor reading, sending and sleep over a few wakes. None of the 2026 cleanup has run on a device yet
-- [ ] Owner: install Apple's command line tools (`xcode-select --install`). Without them this Mac cannot compile tests
+- [x] Owner: install Apple's command line tools (`xcode-select --install`), needed to compile the tests
 - [x] Set up the tests in `Common/test`, run with `pio test -d Common -e native`
 - [x] influx: message format, names with spaces, 204 is success, 401 and 500 are failures, no Wi-Fi
 - [x] sensor: calibration offsets, missing values, sensor type names, creating the right sensor, BME680 measures only once
@@ -51,7 +51,7 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [x] wifi: fixed or automatic address, 15 s timeout, device ID format
 - [x] clock: time calculation and formatting
 - [x] deepsleep, logger, Temperature's InfluxDB message, and all device config files in `Temperature/config/devices`
-- [ ] Later: run the tests in the `pre-push` hook
+- [x] Run the tests in the `pre-push` hook, also when only a device config changed
 
 ## Automatic builds
 - [x] Check that Temperature and Sandbox both build today

@@ -46,7 +46,8 @@ Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; large
 - Upload: `pio run -d Temperature -t upload`
 - Serial monitor: `pio device monitor -b 115200`
 
-A `pre-push` git hook in `.githooks/` builds Temperature, Sandbox and Clock when code changed, and stops the push if one fails.
+A `pre-push` git hook in `.githooks/` runs all tests and builds Temperature, Sandbox and Clock when code changed, and stops
+the push if one fails. When only files in `config/nodes` changed, it runs just the tests.
 Turn it on once per computer with `git config core.hooksPath .githooks`.
 
 Platform and library versions are exact and live in one file, `Common/versions.ini`. Projects load it with
@@ -56,7 +57,7 @@ libraries first in each group, or PlatformIO downloads a second, newer copy.
 Tests run on the computer, without a device: `./run-tests.sh` runs all of them, `pio test -d Common -e native` only those
 for `Common`. They need a C++ compiler on the computer (`xcode-select --install`). Tests are in `Common/test/test_<library>` and
 `Temperature/test`. The stand-ins for the Arduino, ESP32 and sensor libraries are in `Common/test/fakes`. The Temperature
-tests also check every file in `config/nodes`, so run them before pushing a config change. LED, OLED and LED matrix have
+tests also check every file in `config/nodes`. LED, OLED and LED matrix have
 no tests, because they only pass calls on to the hardware libraries.
 
 ## Temperature

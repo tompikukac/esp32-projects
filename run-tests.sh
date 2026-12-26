@@ -17,18 +17,28 @@ if ! g++ --version > /dev/null 2>&1; then
   exit 1
 fi
 
-# Every project with an [env:native] section has tests
-failed=""
-found=no
+logs=$(mktemp -d) || exit 1
+trap 'rm -rf "$logs"' EXIT
+
+# Every project with an [env:native] section has tests. They run at the same time.
+projects=()
+pids=()
 for config in */platformio.ini; do
   grep -q '^\[env:native\]' "$config" || continue
-  found=yes
   project=$(dirname "$config")
-  echo "=== $project"
-  "$PIO" test -d "$project" -e native "$@" || failed="$failed $project"
+  "$PIO" test -d "$project" -e native "$@" > "$logs/$project.log" 2>&1 &
+  pids+=($!)
+  projects+=("$project")
 done
 
-if [ "$found" = no ]; then
+failed=""
+for i in "${!projects[@]}"; do
+  wait "${pids[$i]}" || failed="$failed ${projects[$i]}"
+  echo "=== ${projects[$i]}"
+  cat "$logs/${projects[$i]}.log"
+done
+
+if [ ${#projects[@]} -eq 0 ]; then
   echo "No tests found."
   exit 1
 fi
