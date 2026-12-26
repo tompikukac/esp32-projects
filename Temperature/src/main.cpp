@@ -7,6 +7,7 @@
 #include "config/config_controller.h"
 #include "secrets.h"  // in the repo root
 #include "network_settings.h"
+#include "environment.h"
 #include "influxdb_controller.h"
 #include "logger.h"
 #include "stage_timer.h"
@@ -18,7 +19,7 @@
 
 #define CONFIG_ROOT "https://raw.githubusercontent.com/tompikukac/esp32-projects/main/Temperature/config/nodes/"
 
-InfluxController influx(INFLUX_URL, "szlab", "esp32", INFLUX_TOKEN);
+InfluxController influx(INFLUX_URL, "szlab", READINGS_BUCKET, INFLUX_TOKEN, LOGS_BUCKET);
 
 Esp32C3ZeroLed statusLed(10,4);
 
@@ -62,6 +63,10 @@ String logName() {
   return config.isComplete() ? config.deviceName : wifi.getDeviceId();
 }
 
+uint32_t normalSleepSec() {
+  return FIXED_SLEEP_SEC > 0 ? FIXED_SLEEP_SEC : config.deepSleepTimeInSec;
+}
+
 // --- steps of a wake, in the order of setup() ---
 
 // Restarts the device if it does not go to sleep, or reset the timer, within 60 seconds.
@@ -90,7 +95,7 @@ void waitForUploadAndSerial() {
   timer.endStage("serial");
 
   statusLed.setColor(Colors::Green);
-  logger.println("TEMPERATURE");
+  logger.println("TEMPERATURE (" ENVIRONMENT_NAME ")");
   logger.printf("Wakeup cause: %d, power-up: %d\n", cause, powerUp);
 }
 
@@ -112,7 +117,7 @@ void connectWifi() {
   if (!connected) {
     unreportedWifiFailures++;  // cannot be sent without Wi-Fi, so it is reported after the next connection
     logger.println("WiFi connection failed");
-    sleepAfterFailure(&Colors::Blue, config.deepSleepTimeInSec);
+    sleepAfterFailure(&Colors::Blue, normalSleepSec());
   }
   delay(2000);
   timer.endStage("wifi wait");
@@ -168,7 +173,7 @@ void send(const std::vector<Measurement>& measurements) {
   timer.endStage("send");
 
   if (result != SendResult::Ok) {
-    sleepAfterFailure(failureColor(result), config.deepSleepTimeInSec);
+    sleepAfterFailure(failureColor(result), normalSleepSec());
   }
   deepSleep.clearFailures();
 }
@@ -204,7 +209,7 @@ void setup() {
   send(measurements);
   blinkSuccess();
   // delay(config.deepSleepTimeInSec * 1000);
-  goToDeepSleep(nullptr, config.deepSleepTimeInSec);
+  goToDeepSleep(nullptr, normalSleepSec());
 }
 
 void loop() {

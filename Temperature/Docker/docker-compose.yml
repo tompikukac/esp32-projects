@@ -17,16 +17,22 @@ services:
       DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
     restart: unless-stopped
 
-  # This helper service creates the second bucket
+  # Creates the other buckets at every start. For a bucket that already exists it only prints an error.
+  #   esp32logs: log messages of the devices
+  #   esp32-dev: readings and log messages of dev builds, see Temperature/src/environment.h
   setup-bucket:
-    image: influxdb:latest
+    image: influxdb:2.8
     depends_on:
       - influxdb
     entrypoint: ["/bin/sh", "-c"]
     command: 
       - |
-        sleep 5;
+        for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+          influx ping --host http://influxdb:8086 && break
+          sleep 2
+        done
         influx bucket create -n esp32logs -r 72h -o szlab -t ${INFLUXDB_TOKEN} --host http://influxdb:8086
+        influx bucket create -n esp32-dev -r 168h -o szlab -t ${INFLUXDB_TOKEN} --host http://influxdb:8086
     restart: "no"
 
   grafana:

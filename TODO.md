@@ -41,7 +41,9 @@ Tasks are in no particular order.
 
 ## Tests
 Tests run on the computer, without a device. Small fakes stand in for the Arduino, Wi-Fi, web and sensor libraries. They check our own logic, not real hardware, timing or accuracy.
-- [ ] Later, when a device is available: run Temperature on a real node and check Wi-Fi, config download, sensor reading, sending and sleep over a few wakes. None of the 2026 cleanup has run on a device yet
+- [x] Add a dev build of Temperature with its own InfluxDB bucket, `esp32-dev`
+- [ ] Owner: create the bucket on the NAS: add the two passwords to `.env` (see "Password changes"), `git pull`, then run `compose-up.sh`
+- [ ] Later, when a device is available: run the dev build of Temperature on a real node and check Wi-Fi, config download, sensor reading, sending and sleep over a few wakes. None of the 2026 cleanup has run on a device yet
 - [x] Owner: install Apple's command line tools (`xcode-select --install`), needed to compile the tests
 - [x] Set up the tests in `Common/test`, run with `pio test -d Common -e native`
 - [x] influx: message format, names with spaces, 204 is success, 401 and 500 are failures, no Wi-Fi

@@ -3,8 +3,8 @@
 #include <HTTPClient.h>
 #include "logger.h"
 
-InfluxClient::InfluxClient(const char* host, const char* org, const char* token)
-  : _host(host), _org(org), _token(token) {}
+InfluxClient::InfluxClient(const char* host, const char* org, const char* token, const char* logBucket)
+  : _host(host), _org(org), _token(token), _logBucket(logBucket) {}
 
 boolean InfluxClient::isConnected() {
     if (WiFi.status() != WL_CONNECTED) {
@@ -46,7 +46,7 @@ boolean InfluxClient::sendLog(const String& message, const String& name) {
     }
 
     logger.println(message);
-    return write("esp32logs", buildLogPayload(message, name));
+    return write(_logBucket, buildLogPayload(message, name));
 }
 
 String InfluxClient::escapeTag(const String& value) {

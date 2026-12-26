@@ -94,6 +94,12 @@ void test_log_sends_nothing_without_wifi() {
   TEST_ASSERT_EQUAL_UINT(0, fakeHttp.requests.size());
 }
 
+void test_log_bucket_can_be_changed() {
+  InfluxClient dev("http://influx:8086", "org", "token", "other");
+  dev.sendLog("hello", "PC");
+  TEST_ASSERT_EQUAL_STRING("http://influx:8086/api/v2/write?org=org&bucket=other&precision=s", fakeHttp.requests.back().url.c_str());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_write_sends_the_right_request);
@@ -107,5 +113,6 @@ int main() {
   RUN_TEST(test_log_escapes_quotes_in_the_message);
   RUN_TEST(test_log_reports_rejection);
   RUN_TEST(test_log_sends_nothing_without_wifi);
+  RUN_TEST(test_log_bucket_can_be_changed);
   return UNITY_END();
 }

@@ -44,6 +44,8 @@ Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; large
 ## Commands (from the repo root)
 - Build: `pio run -d Temperature`
 - Upload: `pio run -d Temperature -t upload`
+- Upload the dev build of Temperature: `pio run -d Temperature -e dev -t upload`. For testing on a board: it writes to the
+  bucket `esp32-dev` and wakes every 30 s (`Temperature/src/environment.h`). Without `-e dev` it is a production build.
 - Serial monitor: `pio device monitor -b 115200`
 
 A `pre-push` git hook in `.githooks/` runs all tests and builds Temperature, Sandbox and Clock when code changed, and stops

@@ -1,8 +1,8 @@
 #include "influxdb_controller.h"
 #include "logger.h"
 
-InfluxController::InfluxController(const char* host, const char* org, const char* bucket, const char* token)
-  : InfluxClient(host, org, token), _bucket(bucket) {}
+InfluxController::InfluxController(const char* host, const char* org, const char* bucket, const char* token, const char* logBucket)
+  : InfluxClient(host, org, token, logBucket), _bucket(bucket) {}
 
 boolean InfluxController::send(const TemperatureData& data, const String& name) {
     if (!isConnected()) {
