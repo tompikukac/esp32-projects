@@ -93,7 +93,8 @@ New code reads `Temperature/config/nodes`, old code reads `Temperature/config/de
 
 ## Temperature execution time
 Goal: shorter wakes, so the board warms up less and readings are more accurate. A normal wake now has about 11 s of fixed waiting, plus the time to connect and send.
-- [ ] Measure first: log how long each stage takes (start, serial, Wi-Fi, sensor, send)
+- [x] Log how long each stage takes: one `Timing:` line in the serial output before every sleep
+- [ ] Read the `Timing:` lines of a few wakes on a real device, before shortening the waits
 - [ ] Serial: every wake waits up to 5 s for a connection. Wait about 0.5 s on normal wakes and keep 5 s at power-on (the monitor may then miss the first lines of a normal wake)
 - [ ] Start: 2 s wait on every normal wake. Check whether it is needed; keep the long wait at power-on, which makes uploading easier
 - [ ] Wi-Fi: 2 s wait after connecting. Try without it

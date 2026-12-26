@@ -9,6 +9,7 @@
 #include "network_settings.h"
 #include "influxdb_controller.h"
 #include "logger.h"
+#include "stage_timer.h"
 #include <esp_task_wdt.h>
 #include "oled_display.h"
 #include "temperature_sensor.h"
@@ -24,6 +25,7 @@ Esp32C3ZeroLed statusLed(10,4);
 WifiController* wifi;
 ConfigData config;
 DeepSleep deepSleep;
+StageTimer timer;
 
 // Failed Wi-Fi connections not reported yet. Survives deep sleep, but not a reset or power loss.
 RTC_DATA_ATTR static uint32_t unreportedWifiFailures = 0;
@@ -40,6 +42,8 @@ void goToDeepSleep(const LedColor* color, uint32_t sleepSeconds) {
   wifi->disconnect();
   delay(500);
 
+  timer.endStage("end");
+  logger.println("Timing: " + timer.summary());
   deepSleep.sleepInSec(sleepSeconds);
 }
 
@@ -57,13 +61,16 @@ const LedColor* measure(const SensorConfig& sensorConfig, bool showOnOled) {
   }
   sensor->setOffsets(sensorConfig.offsets);
 
-  if (!sensor->begin()) {
+  bool started = sensor->begin();
+  timer.endStage("sensor start");
+  if (!started) {
     influx.sendLog(sensorConfig.name + ": sensor init failed!", config.deviceName);
     return &Colors::Red;
   }
   logger.println("Sensor ready: " + sensorConfig.name);
 
   TemperatureData data = sensor->read();
+  timer.endStage("sensor read");
 
   String tempStr = String(data.temperature, 2);
   String humidityStr = String(data.humidity, 0) + "%";
@@ -80,7 +87,9 @@ const LedColor* measure(const SensorConfig& sensorConfig, bool showOnOled) {
     oled.show();
   }
 
-  if (!influx.send(data, sensorConfig.name)) {
+  bool sent = influx.send(data, sensorConfig.name);
+  timer.endStage("send");
+  if (!sent) {
     logger.println("InfluxDB send failed");
     return &Colors::Red;
   }
@@ -107,7 +116,9 @@ void setup() {
     delay(2000);
   }
 
+  timer.endStage("start");
   logger.begin(115200, 5000);
+  timer.endStage("serial");
   statusLed.setColor(Colors::Green); 
   logger.println("TEMPERATURE");
 
@@ -122,12 +133,15 @@ void setup() {
   
   // WIFI
   logger.println("WiFi connecting...");
-  if (!wifi->connect(cfg ? &cfg->ip : nullptr)) {
+  bool connected = wifi->connect(cfg ? &cfg->ip : nullptr);
+  timer.endStage("wifi");
+  if (!connected) {
       unreportedWifiFailures++;  // cannot be sent without Wi-Fi, so it is reported after the next connection
       logger.println("WiFi connection failed");
       sleepAfterFailure(&Colors::Blue, cfg ? cfg->deepSleepTimeInSec : config.deepSleepTimeInSec);
   }
   delay(2000);  
+  timer.endStage("wifi wait");
   if (unreportedWifiFailures > 0 &&
       influx.sendLog("WiFi connection failed, times: " + String(unreportedWifiFailures), logName)) {
     unreportedWifiFailures = 0;  // kept if sending failed, so it is tried again on the next wake
@@ -155,6 +169,8 @@ void setup() {
     oled.setFont(u8g2_font_timB24_tf);
     logger.println("OLED initialized");
   }
+
+  timer.endStage("config");
 
   // A failed sensor does not stop the others. The OLED shows the first one.
   const LedColor* failure = nullptr;
