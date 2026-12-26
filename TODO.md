@@ -95,8 +95,14 @@ New code reads `Temperature/config/nodes`, old code reads `Temperature/config/de
 Goal: shorter wakes, so the board warms up less and readings are more accurate. A normal wake now has about 11 s of fixed waiting, plus the time to connect and send.
 - [x] Log how long each stage takes: one `Timing:` line in the serial output before every sleep
 - [ ] Read the `Timing:` lines of a few wakes on a real device, before shortening the waits
-- [ ] Serial: every wake waits up to 5 s for a connection. Wait about 0.5 s on normal wakes and keep 5 s at power-on (the monitor may then miss the first lines of a normal wake)
-- [ ] Start: 2 s wait on every normal wake. Check whether it is needed; keep the long wait at power-on, which makes uploading easier
+- [ ] Start and serial waits (2 s + up to 5 s on every normal wake). They are there on purpose: without them a failing node wakes and sleeps again too fast for VS Code to upload new code. So do not just shorten them:
+  - [ ] Detect whether a computer is connected (a computer sends a USB signal every millisecond, a charger does not). Write it in `Common`
+  - [ ] Test the detection on a device: computer with and without the serial monitor open, charger, and a computer that is asleep
+  - [ ] Power-up, replug or reset: keep today's long wait (12-17 s), with a computer or a charger
+  - [ ] Normal wake with a computer: wait at least as long as today, so an upload can start
+  - [ ] Normal wake on a charger: no start or serial wait. Saves up to about 7 s
+  - [ ] Check on a device that uploading still works while the node keeps failing
+  - Emergency way in, works with any code: hold BOOT while pressing reset or plugging in
 - [ ] Wi-Fi: 2 s wait after connecting. Try without it
 - [ ] End: about 1.7 s for LED blinking, disconnecting and going to sleep. This is after the measurement, so it matters least
 
