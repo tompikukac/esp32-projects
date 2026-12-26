@@ -12,8 +12,7 @@
 #include "stage_timer.h"
 #include <esp_task_wdt.h>
 #include "oled_display.h"
-#include "temperature_sensor.h"
-#include "sensor_factory.h"
+#include "measurement.h"
 #include <WiFi.h>
 #include <vector>
 
@@ -137,13 +136,6 @@ void downloadConfig() {
   }
 }
 
-struct Measurement {
-  String name;
-  SensorType type;
-  bool started;
-  TemperatureData data;
-};
-
 void startOled() {
   oled.begin();
   oled.setFont(u8g2_font_timB24_tf);
@@ -155,71 +147,28 @@ void showOnOled(const TemperatureData& data) {
   oled.show();
 }
 
-Measurement readSensor(const SensorConfig& sensorConfig) {
-  Measurement result = {sensorConfig.name, sensorConfig.type, false, TemperatureData()};
-
-  TemperatureSensor* sensor = createSensor(sensorConfig.type, Wire);
-  if (sensor) {
-    sensor->setOffsets(sensorConfig.offsets);
-    result.started = sensor->begin();
-  }
-  timer.endStage("sensor start");
-
-  if (result.started) {
-    result.data = sensor->read();
-    timer.endStage("sensor read");
-  }
-  logger.printf("%s: T: %.2f C, H: %.2f %%, P: %.2f hPa\n", result.name.c_str(),
-                result.data.temperature, result.data.humidity, result.data.pressure);
-  return result;
-}
-
 // Needs only the config, not Wi-Fi. The OLED shows the first sensor.
-std::vector<Measurement> readSensors() {
+std::vector<Measurement> measure() {
   logger.println("Config: " + config.toString());
   if (config.oled) startOled();
   timer.endStage("config");
 
-  std::vector<Measurement> results;
-  for (const SensorConfig& sensorConfig : config.sensors) {
-    esp_task_wdt_reset();  // each sensor gets the full time
-    results.push_back(readSensor(sensorConfig));
-  }
-
-  if (config.oled && results[0].data.isValid()) showOnOled(results[0].data);
-  return results;
+  std::vector<Measurement> measurements = readSensors(config.sensors, timer);
+  if (config.oled && measurements[0].data.isValid()) showOnOled(measurements[0].data);
+  return measurements;
 }
 
-// Sends a reading, or a log message if there is none. Needs Wi-Fi.
-// Returns nullptr if all went well, or the LED color of the failure.
-const LedColor* sendResult(const Measurement& result) {
-  if (!result.started) {
-    influx.sendLog(result.name + ": sensor init failed!", config.deviceName);
-    return &Colors::Red;
-  }
-  if (!result.data.isValid()) {
-    influx.sendLog(result.name + ": " + SensorTypeHelper::sensorTypeToString(result.type) + " read failed", config.deviceName);
-    return &Colors::Lime;
-  }
-  if (!influx.send(result.data, result.name)) {
-    logger.println("InfluxDB send failed");
-    return &Colors::Red;
-  }
-  return nullptr;
+const LedColor* failureColor(SendResult result) {
+  return result == SendResult::ReadFailed ? &Colors::Lime : &Colors::Red;
 }
 
-// Goes to sleep if a sensor or sending failed. A failed sensor does not stop the others.
-void sendResults(const std::vector<Measurement>& results) {
-  const LedColor* failure = nullptr;
-  for (const Measurement& result : results) {
-    esp_task_wdt_reset();
-    const LedColor* color = sendResult(result);
-    if (failure == nullptr) failure = color;
-  }
+// Goes to sleep if a sensor or sending failed.
+void send(const std::vector<Measurement>& measurements) {
+  SendResult result = sendMeasurements(measurements, config.deviceName, influx);
   timer.endStage("send");
 
-  if (failure != nullptr) {
-    sleepAfterFailure(failure, config.deepSleepTimeInSec);
+  if (result != SendResult::Ok) {
+    sleepAfterFailure(failureColor(result), config.deepSleepTimeInSec);
   }
   deepSleep.clearFailures();
 }
@@ -240,19 +189,19 @@ void setup() {
   startWatchdog();
   waitForUploadAndSerial();
 
-  std::vector<Measurement> results;
+  std::vector<Measurement> measurements;
   bool hasConfig = loadStoredConfig();
 
   if (hasConfig && !downloadDue) {
-    results = readSensors();  // before Wi-Fi warms the board
+    measurements = measure();  // before Wi-Fi warms the board
     connectWifi();
   } else {
     connectWifi();
     downloadConfig();         // tells us which sensors there are
-    results = readSensors();
+    measurements = measure();
   }
 
-  sendResults(results);
+  send(measurements);
   blinkSuccess();
   // delay(config.deepSleepTimeInSec * 1000);
   goToDeepSleep(nullptr, config.deepSleepTimeInSec);
