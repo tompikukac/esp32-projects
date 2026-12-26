@@ -47,6 +47,8 @@ Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; large
 - Upload the dev build of Temperature: `pio run -d Temperature -e dev -t upload`. For testing on a board: it writes to the
   bucket `esp32-dev` and wakes every 30 s (`Temperature/src/environment.h`). Without `-e dev` it is a production build.
 - Serial monitor: `pio device monitor -b 115200`
+- Environments (`-e`): Temperature has `prod` and `dev`; Clock, Sandbox and Common have one, named after the project.
+  `tests` runs on the computer. `default_envs` in `platformio.ini` is used without `-e`; if it is missing, all of them are.
 
 A `pre-push` git hook in `.githooks/` runs all tests and builds Temperature, Sandbox and Clock when code changed, and stops
 the push if one fails. When only files in `config/nodes` changed, it runs just the tests.
@@ -56,7 +58,7 @@ Platform and library versions are exact and live in one file, `Common/versions.i
 `extra_configs` and use the groups they need, such as `${versions.sensor_libs}`. Change versions only there. Keep helper
 libraries first in each group, or PlatformIO downloads a second, newer copy.
 
-Tests run on the computer, without a device: `./run-tests.sh` runs all of them, `pio test -d Common -e native` only those
+Tests run on the computer, without a device: `./run-tests.sh` runs all of them, `pio test -d Common -e tests` only those
 for `Common`. They need a C++ compiler on the computer (`xcode-select --install`). Tests are in `Common/test/test_<library>` and
 `Temperature/test`. The stand-ins for the Arduino, ESP32 and sensor libraries are in `Common/test/fakes`. The Temperature
 tests also check every file in `config/nodes`. LED, OLED and LED matrix have

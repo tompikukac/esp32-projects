@@ -20,13 +20,13 @@ fi
 logs=$(mktemp -d) || exit 1
 trap 'rm -rf "$logs"' EXIT
 
-# Every project with an [env:native] section has tests. They run at the same time.
+# Every project with an [env:tests] section has tests. They run at the same time.
 projects=()
 pids=()
 for config in */platformio.ini; do
-  grep -q '^\[env:native\]' "$config" || continue
+  grep -q '^\[env:tests\]' "$config" || continue
   project=$(dirname "$config")
-  "$PIO" test -d "$project" -e native "$@" > "$logs/$project.log" 2>&1 &
+  "$PIO" test -d "$project" -e tests "$@" > "$logs/$project.log" 2>&1 &
   pids+=($!)
   projects+=("$project")
 done

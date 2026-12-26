@@ -45,7 +45,7 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [ ] Owner: create the bucket on the NAS: add the two passwords to `.env` (see "Password changes"), `git pull`, then run `compose-up.sh`
 - [ ] Later, when a device is available: run the dev build of Temperature on a real node and check Wi-Fi, config download, sensor reading, sending and sleep over a few wakes. None of the 2026 cleanup has run on a device yet
 - [x] Owner: install Apple's command line tools (`xcode-select --install`), needed to compile the tests
-- [x] Set up the tests in `Common/test`, run with `pio test -d Common -e native`
+- [x] Set up the tests in `Common/test`, run with `pio test -d Common -e tests`
 - [x] influx: message format, names with spaces, 204 is success, 401 and 500 are failures, no Wi-Fi
 - [x] sensor: calibration offsets, missing values, sensor type names, creating the right sensor, BME680 measures only once
 - [x] internet: number of attempts, failed and empty downloads, watchdog reset before each attempt

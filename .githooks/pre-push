@@ -50,8 +50,8 @@ echo "pre-push: running tests${PROJECTS:+, building $PROJECTS} ..."
 tests_pid=$!
 pids=()
 for project in $PROJECTS; do
-  # every environment for a board, such as Temperature's "dev"; "native" is only for tests
-  envs=$(sed -n 's/^\[env:\(.*\)\].*/-e \1/p' "$project/platformio.ini" | grep -v ' native$')
+  # every environment for a board, such as Temperature's "dev"; "tests" runs on the computer
+  envs=$(sed -n 's/^\[env:\(.*\)\].*/-e \1/p' "$project/platformio.ini" | grep -v ' tests$')
   "$PIO" run -d "$project" $envs > "$logs/$project.log" 2>&1 &
   pids+=($!)
 done
