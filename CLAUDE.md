@@ -43,11 +43,12 @@ Never `#include` a `.cpp` file. Small classes can live entirely in a `.h`; large
 
 ## Commands (from the repo root)
 - Build: `pio run -d Temperature`
-- Upload: `pio run -d Temperature -t upload`
-- Upload the dev build of Temperature: `pio run -d Temperature -e dev -t upload`. For testing on a board: it writes to the
-  bucket `esp32-dev` and wakes every 30 s (`Temperature/src/environment.h`). Without `-e dev` it is a production build.
+- Upload the dev build: `pio run -d Temperature -t upload`, or the Upload button in VS Code. For testing on a board: it
+  writes to the bucket `esp32-dev` and wakes every 30 s (`Temperature/src/environment.h`).
+- Upload production to a real node: `./deploy-prod.sh`. It shows which device is connected and asks for confirmation.
+  Any other upload of `prod` is refused by `Temperature/prod_guard.py`.
 - Serial monitor: `pio device monitor -b 115200`
-- Environments (`-e`): Temperature has `prod` and `dev`; Clock, Sandbox and Common have one, named after the project.
+- Environments (`-e`): Temperature has `dev` (default) and `prod`; Clock, Sandbox and Common have one, named after the project.
   `tests` runs on the computer. `default_envs` in `platformio.ini` is used without `-e`; if it is missing, all of them are.
 
 A `pre-push` git hook in `.githooks/` runs all tests and builds Temperature, Sandbox and Clock when code changed, and stops

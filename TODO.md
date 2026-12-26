@@ -80,7 +80,7 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 
 ## Upgrade all devices to the new config format
 New code reads `Temperature/config/nodes`, old code reads `Temperature/config/devices`. Push `config/nodes` to `main` before uploading, or the device finds no config.
-- [ ] Upload the new code to each device, and check that its readings arrive under the same name as before:
+- [ ] Upload the new code to each device with `./deploy-prod.sh`, and check that its readings arrive under the same name as before:
   - [ ] Nappali
   - [ ] Haloszoba ablak
   - [ ] Haloszoba
