@@ -1,6 +1,6 @@
 #include "bme280_sensor.h"
 #include "i2c_pins.h"
-#include "sensor_calibration.h"
+#include "logger.h"
 #include "sensor_math.h"
 
 BME280Sensor::BME280Sensor(TwoWire& wire)
@@ -41,9 +41,7 @@ bool BME280Sensor::beginImpl() {
     Adafruit_BME280::STANDBY_MS_125
   );
 
-  uint32_t id = getUniqueID();
-  TemperatureData off = getCalibration(id);
-  setOffsets(off);
+  logger.printf("BME280 chip ID: %u\n", getUniqueID());
 
   return true;
 }

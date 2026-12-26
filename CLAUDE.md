@@ -56,14 +56,20 @@ libraries first in each group, or PlatformIO downloads a second, newer copy.
 Tests run on the computer, without a device: `./run-tests.sh` runs all of them, `pio test -d Common -e native` only those
 for `Common`. They need a C++ compiler on the computer (`xcode-select --install`). Tests are in `Common/test/test_<library>` and
 `Temperature/test`. The stand-ins for the Arduino, ESP32 and sensor libraries are in `Common/test/fakes`. The Temperature
-tests also check every file in `config/devices`, so run them before pushing a config change. LED, OLED and LED matrix have
+tests also check every file in `config/nodes`, so run them before pushing a config change. LED, OLED and LED matrix have
 no tests, because they only pass calls on to the hardware libraries.
 
 ## Temperature
 - All work happens in `setup()`, which ends in deep sleep. `loop()` is unused.
-- Device config is `Temperature/config/devices/<MAC without colons>.json`, applied on top of `default.json`.
+- Device config is `Temperature/config/nodes/<MAC without colons>.json`, applied on top of `default.json`.
+- `Temperature/config/devices/` is the old format, for nodes that still run code from before 2026-12-26. Do not change or
+  delete it until every node is upgraded (see `TODO.md`). Until then, make changes for those nodes there too.
 - Devices download it from the `main` branch on GitHub at power-up or when none is stored, so pushing a config to `main`
   is a live change. Timer wakes use the copy stored on the device.
+- `deviceName` is used for log messages. Each entry in `sensors` needs a `name` (its name in InfluxDB) and a `type`.
+- To make sensors agree, set `temperatureOffset` (°C), `humidityOffset` (%) or `pressureOffset` (hPa) in the sensor's
+  entry, for example `"temperatureOffset": -0.3`. They are added to its readings. This is the only place for offsets.
+- One device can have several sensors if their I2C addresses differ. SHT30 and SHT40 both use 0x44.
 - Keep JSON keys, stored preference keys and InfluxDB measurement/field names stable. Deployed devices and dashboards
   depend on them.
 - `Temperature/Docker/` holds the InfluxDB and Grafana setup, including dashboards.

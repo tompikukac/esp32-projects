@@ -57,7 +57,6 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [x] Check that Temperature and Sandbox both build today
 - [x] Add a `pre-push` git hook in `.githooks/` that builds both and stops the push if one fails (skip it when no code or `platformio.ini` changed)
 - [x] Turn the hook on with `git config core.hooksPath .githooks`, and note this in `CLAUDE.md`
-- [ ] Optional, later: also build on GitHub after each push
 
 ## Temperature bugs
 - [x] Likely crash on first boot when no config is stored (`cfg->oled` in `main.cpp`)
@@ -76,6 +75,22 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [x] If the network time cannot be loaded, `getTime()` returns random values and Clock shows a wrong time. Report the failure and try again
 - [x] Clock gets the time only once, at start. It drifts, and jumps to a wrong time after about 49.7 days, when `millis()` starts again from 0. Get the time again regularly, now once an hour
 
+## Upgrade all devices to the new config format
+New code reads `Temperature/config/nodes`, old code reads `Temperature/config/devices`. Push `config/nodes` to `main` before uploading, or the device finds no config.
+- [ ] Upload the new code to each device, and check that its readings arrive under the same name as before:
+  - [ ] Nappali
+  - [ ] Haloszoba ablak
+  - [ ] Haloszoba
+  - [ ] Kert (BME280: note the chip ID, see "Temperature accuracy")
+  - [ ] Furdoszoba
+  - [ ] PC
+  - [ ] Kamra
+  - [ ] Vera
+  - [ ] test-device-1
+  - [ ] test-device-Foxtrot
+- [ ] When all are done: delete the old configs in `Temperature/config/devices`, and their note in `CLAUDE.md`
+- [ ] Two sensors of the same type on one device (such as two SHT40): add optional `sda` and `scl` pins per sensor, when there is a board to test
+
 ## Temperature execution time
 Goal: shorter wakes, so the board warms up less and readings are more accurate. A normal wake now has about 11 s of fixed waiting, plus the time to connect and send.
 - [ ] Measure first: log how long each stage takes (start, serial, Wi-Fi, sensor, send)
@@ -88,7 +103,14 @@ Goal: shorter wakes, so the board warms up less and readings are more accurate. 
 - [ ] Run all nodes side by side and measure how much they differ
 - [ ] Try reading the sensor before Wi-Fi is turned on, to reduce heating
 - [ ] Power the sensor only while measuring, so it does not warm itself (needs the sensor wired to a switchable pin; see `PowerSwitch` in `archive/2025`)
-- [ ] Support calibration offsets per device for all sensor types (only BME280 has them)
+- [x] Support calibration offsets for all sensor types, per sensor in the device config
+- [ ] Set the offsets in `Temperature/config/nodes` after the side-by-side comparison
+- [ ] Find the devices with these two BME280 chips (the new code prints `BME280 chip ID` in the serial output), and add the values to the sensor in `Temperature/config/nodes`. Do this when uploading to the device, because the new code no longer has these corrections. `Kert` is probably one of them:
+
+  | Chip ID | Temperature | Humidity | Pressure |
+  |---|---|---|---|
+  | 3896736704 | +0.15 °C | +9.0 % (check, unusually high) | -0.5 hPa |
+  | 3049729653 | +0.05 °C | -0.1 % | -0.38 hPa |
 
 ### Lost from the old BME280 code (`Temperature/src/bme280_sensor.*`)
 Suggestion: add these once in the shared `TemperatureSensor` class, so all four sensor types get them.

@@ -1,0 +1,7 @@
+{
+  "deviceName": "ESP PC",
+  "ip": "192.168.1.51",
+  "sensors": [
+    { "name": "PC", "type": "SHT40" }
+  ]
+}

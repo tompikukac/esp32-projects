@@ -1,6 +1,5 @@
 #include <unity.h>
 #include <vector>
-#include "sensor_calibration.h"
 #include "sensor_factory.h"
 #include "sensor_math.h"
 #include "fake_sensor_chip.h"
@@ -46,11 +45,6 @@ void test_offsets_are_added_but_missing_values_stay_missing() {
   TEST_ASSERT_EQUAL_FLOAT(20.5, r.temperature);
   TEST_ASSERT_EQUAL_FLOAT(50, r.humidity);
   TEST_ASSERT_FLOAT_IS_NAN(r.pressure);
-}
-
-void test_calibration_table() {
-  TEST_ASSERT_EQUAL_FLOAT(0.15, getCalibration(3896736704).temperature);
-  TEST_ASSERT_FALSE(getCalibration(12345).isValid());
 }
 
 // --- what all sensors share ---
@@ -168,6 +162,21 @@ void test_every_sensor_retries_when_starting() {
   }
 }
 
+void test_every_sensor_uses_its_offsets() {
+  for (SensorType type : {SensorType::SHT30, SensorType::SHT40, SensorType::BME280, SensorType::BME680}) {
+    for (bool beforeBegin : {true, false}) {
+      setUp();
+      TemperatureSensor* s = createSensor(type, Wire);
+      if (beforeBegin) s->setOffsets(TemperatureData(-0.5, 2));
+      s->begin();
+      if (!beforeBegin) s->setOffsets(TemperatureData(-0.5, 2));
+      TemperatureData r = s->read();
+      TEST_ASSERT_FLOAT_WITHIN(0.001, 21, r.temperature);
+      TEST_ASSERT_FLOAT_WITHIN(0.001, 47, r.humidity);
+    }
+  }
+}
+
 void test_start_attempts_and_delay_can_be_set() {
   fakeChip.beginFailures = -1;
   TEST_ASSERT_FALSE(createSensor(SensorType::SHT40, Wire)->begin(3, 50));
@@ -191,7 +200,6 @@ int main() {
   RUN_TEST(test_sea_level_pressure);
   RUN_TEST(test_trimmed_mean);
   RUN_TEST(test_offsets_are_added_but_missing_values_stay_missing);
-  RUN_TEST(test_calibration_table);
   RUN_TEST(test_read_averages_five_samples);
   RUN_TEST(test_read_survives_two_bad_samples);
   RUN_TEST(test_read_fails_with_three_bad_samples);
@@ -202,6 +210,7 @@ int main() {
   RUN_TEST(test_factory_creates_the_right_sensor);
   RUN_TEST(test_every_sensor_reads_and_reports_failures);
   RUN_TEST(test_every_sensor_retries_when_starting);
+  RUN_TEST(test_every_sensor_uses_its_offsets);
   RUN_TEST(test_start_attempts_and_delay_can_be_set);
   RUN_TEST(test_bme680_measures_once_per_sample);
   return UNITY_END();

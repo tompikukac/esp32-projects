@@ -28,7 +28,7 @@ public:
   }
 
   const char* c_str() const { return _s.c_str(); }
-  unsigned int length() const { return _s.length(); }
+  size_t length() const { return _s.length(); }  // unsigned int on the ESP32, which is the same there
   bool startsWith(const String& p) const { return _s.compare(0, p._s.length(), p._s) == 0; }
   void toUpperCase() { std::transform(_s.begin(), _s.end(), _s.begin(), [](unsigned char c) { return std::toupper(c); }); }
 

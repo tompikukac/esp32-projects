@@ -1,46 +1,26 @@
 #include "config_storage.h"
-#include "config_data.h"
-#include "sensor_type.h"
+
+// One JSON text. Older code used one key per setting ("name", "ip", ...); those are left alone.
+static const char* KEY = "nodeConfig";
 
 void ConfigStorage::begin() {
     preferences.begin("config", false);
 }
 
 void ConfigStorage::saveConfig(const ConfigData& cfg) {
-    preferences.putString("name", cfg.name);
-    preferences.putULong("sleepInSec", cfg.deepSleepTimeInSec);
-    preferences.putString("ip", cfg.ip.toString());
-    preferences.putString("sensorType", SensorTypeHelper::sensorTypeToString(cfg.sensorType));
-    preferences.putBool("oled", cfg.oled);
+    preferences.putString(KEY, cfg.toJson());
 }
 
 ConfigData* ConfigStorage::loadConfig() {
-    if (!preferences.isKey("name")) {
-        return nullptr;
-    }
-    String name = preferences.getString("name", "default-device");
-    if (name == "default-device") {
+    if (!preferences.isKey(KEY)) {
         return nullptr;
     }
 
     ConfigData* cfg = new ConfigData();
-    cfg->name = name;
-    cfg->deepSleepTimeInSec =  preferences.getULong("sleepInSec", cfg->deepSleepTimeInSec);
-
-    String ipStr = preferences.getString("ip", "");
-    if (ipStr.length() > 0) {
-        cfg->ip.fromString(ipStr);
-    } else {
-        cfg->ip = IPAddress(0,0,0,0);
+    if (!cfg->parse(preferences.getString(KEY, "")) || !cfg->isComplete()) {
+        delete cfg;
+        return nullptr;
     }
-
-    // SensorType
-    String sensorTypeStr = preferences.getString("sensorType", "");
-    cfg->sensorType = SensorTypeHelper::sensorTypeFromString(sensorTypeStr.c_str());
-
-    // OLED
-    cfg->oled = preferences.getBool("oled", false);
-
     return cfg;
 }
 

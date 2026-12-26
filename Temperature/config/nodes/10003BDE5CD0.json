@@ -1,0 +1,7 @@
+{
+  "deviceName": "ESP Kert",
+  "ip": "192.168.1.60",
+  "sensors": [
+    { "name": "Kert", "type": "BME280" }
+  ]
+}

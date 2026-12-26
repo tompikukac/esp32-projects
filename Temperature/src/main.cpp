@@ -15,7 +15,7 @@
 #include "sensor_factory.h"
 #include <WiFi.h>
 
-#define CONFIG_ROOT "https://raw.githubusercontent.com/tompikukac/esp32-projects/main/Temperature/config/devices/"
+#define CONFIG_ROOT "https://raw.githubusercontent.com/tompikukac/esp32-projects/main/Temperature/config/nodes/"
 
 InfluxController influx(INFLUX_URL, "szlab", "esp32", INFLUX_TOKEN);
 
@@ -49,6 +49,44 @@ void sleepAfterFailure(const LedColor* color, uint32_t normalSleepSeconds) {
 }
 #define BOOT_BUTTON_GPIO 0
 
+// Reads one sensor and sends the result. Returns nullptr if all went well, or the LED color of the failure.
+const LedColor* measure(const SensorConfig& sensorConfig, bool showOnOled) {
+  TemperatureSensor* sensor = createSensor(sensorConfig.type, Wire);
+  if (!sensor) {
+    return &Colors::Red;  // cannot happen: the config only accepts known types
+  }
+  sensor->setOffsets(sensorConfig.offsets);
+
+  if (!sensor->begin()) {
+    influx.sendLog(sensorConfig.name + ": sensor init failed!", config.deviceName);
+    return &Colors::Red;
+  }
+  logger.println("Sensor ready: " + sensorConfig.name);
+
+  TemperatureData data = sensor->read();
+
+  String tempStr = String(data.temperature, 2);
+  String humidityStr = String(data.humidity, 0) + "%";
+  logger.println("TEMP:" + tempStr + " HUM:" + humidityStr);
+
+  if (!data.isValid()) {
+    influx.sendLog(sensorConfig.name + ": " + SensorTypeHelper::sensorTypeToString(sensorConfig.type) + " read failed", config.deviceName);
+    return &Colors::Lime;
+  }
+  logger.printf("T: %.2f C, H: %.2f %%, P: %.2f hPa\n", data.temperature, data.humidity, data.pressure);
+
+  if (showOnOled) {
+    oled.setText(tempStr, 0, 30);
+    oled.show();
+  }
+
+  if (!influx.send(data, sensorConfig.name)) {
+    logger.println("InfluxDB send failed");
+    return &Colors::Red;
+  }
+  return nullptr;
+}
+
 void setup() {
   // 1. Start the Watchdog immediately
   // If we don't reach the deep_sleep_start within X, REBOOT
@@ -80,7 +118,7 @@ void setup() {
   logger.println("Getting configs...");
   ConfigController configCtrl(wifi->getDeviceId(), String(CONFIG_ROOT));
   ConfigData* cfg = configCtrl.load();
-  String logName = cfg ? cfg->name : wifi->getDeviceId();  // until the config is loaded
+  String logName = cfg ? cfg->deviceName : wifi->getDeviceId();  // until the config is loaded
   
   // WIFI
   logger.println("WiFi connecting...");
@@ -102,7 +140,7 @@ void setup() {
     config = *cfg;
   }
 
-  if (config.name == "default-device") {
+  if (!config.isComplete()) {
     influx.sendLog("not able to load config for: " + wifi->getDeviceId(), "default-device");
     goToDeepSleep(&Colors::Yellow, 60);
   }
@@ -117,42 +155,16 @@ void setup() {
     oled.setFont(u8g2_font_timB24_tf);
     logger.println("OLED initialized");
   }
-  TemperatureSensor* sensor = createSensor(config.sensorType, Wire);
-  
-// TemperatureSensor* sensor = createSensor(SensorType::SHT40, Wire);
 
-  // SENSOR
-  if (!sensor || !sensor->begin()) {
-  // if (!sensor.begin()) {
-    influx.sendLog("sensor init failed!", config.name);
-    sleepAfterFailure(&Colors::Red, config.deepSleepTimeInSec);
+  // A failed sensor does not stop the others. The OLED shows the first one.
+  const LedColor* failure = nullptr;
+  for (size_t i = 0; i < config.sensors.size(); i++) {
+    esp_task_wdt_reset();  // each sensor gets the full time
+    const LedColor* result = measure(config.sensors[i], config.oled && i == 0);
+    if (failure == nullptr) failure = result;
   }
-  logger.println("Sensor ready");
- 
-  // Read sensor
-  TemperatureData data = sensor->read();
-
-  String tempStr = String(data.temperature, 2);
-  String humidityStr = String(data.humidity, 0) + "%";
-  logger.println("TEMP:" + tempStr + " HUM:" + humidityStr);
-
-  if (!data.isValid()) {
-    influx.sendLog(String(SensorTypeHelper::sensorTypeToString(config.sensorType)) + " read failed", config.name);
-    sleepAfterFailure(&Colors::Lime, config.deepSleepTimeInSec);
-  }
-  logger.printf("T: %.2f C, H: %.2f %%, P: %.2f hPa\n", data.temperature, data.humidity, data.pressure);
-
-  if (config.oled)
-  {
-    String tempStr = String(data.temperature, 2);
-    oled.setText(tempStr, 0, 30);
-    oled.show();
-  }
-
-  // Send to InfluxDB
-  if(! influx.send(data, config.name)) {
-    logger.println("InfluxDB send failed");
-    sleepAfterFailure(&Colors::Red, config.deepSleepTimeInSec);
+  if (failure != nullptr) {
+    sleepAfterFailure(failure, config.deepSleepTimeInSec);
   }
 
   deepSleep.clearFailures();

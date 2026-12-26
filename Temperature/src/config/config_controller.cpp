@@ -37,8 +37,8 @@ ConfigData& ConfigController::forceLoad() {
     if (configJson != nullptr) {
         logger.println("Config JSON: " + *configJson);
     }
-    if (configJson == nullptr || !config.parse(*configJson)) {
-        logger.println("No specific configuration found for device " + deviceId);
+    if (configJson == nullptr || !config.parse(*configJson) || !config.isComplete()) {
+        logger.println("No usable configuration found for device " + deviceId);
         if (stored != nullptr) {
             logger.println("Using the stored configuration");
             config = *stored;
@@ -46,7 +46,7 @@ ConfigData& ConfigController::forceLoad() {
     }
     delete stored;
 
-    if (config.name != "default-device") {
+    if (config.isComplete()) {
         logger.println("Saving configuration...");
         storage.saveConfig(config);
     }

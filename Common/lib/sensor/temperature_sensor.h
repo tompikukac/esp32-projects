@@ -47,6 +47,7 @@ public:
 
   // Tries up to maxAttempts times, with a delay between tries. Returns false if the sensor never starts.
   bool begin(int maxAttempts = 5, uint32_t retryDelayMs = 200);
+  // Added to every reading. Missing values (NaN) count as 0.
   void setOffsets(TemperatureData offset);
   bool isStarted() const;
 

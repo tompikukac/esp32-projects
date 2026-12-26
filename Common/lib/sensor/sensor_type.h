@@ -29,4 +29,15 @@ struct SensorTypeHelper {
         if (strcmp(str, "BME280") == 0) return SensorType::BME280;
         return SensorType::Unknown;
     }
+
+    // Two sensors with the same address cannot share the same two wires.
+    static int i2cAddress(SensorType type) {
+        switch(type) {
+            case SensorType::SHT30: return 0x44;
+            case SensorType::SHT40: return 0x44;
+            case SensorType::BME680: return 0x77;
+            case SensorType::BME280: return 0x76;
+            default: return 0;
+        }
+    }
 };

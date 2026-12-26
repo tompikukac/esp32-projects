@@ -1,0 +1,7 @@
+{
+  "deviceName": "ESP Haloszoba ablak",
+  "ip": "192.168.1.56",
+  "sensors": [
+    { "name": "Haloszoba ablak", "type": "SHT40" }
+  ]
+}
