@@ -3,8 +3,8 @@
 #include "network_settings.h"
 #include "secrets.h"  // in the repo root
 
+// Leaves Wi-Fi off, so that it does not warm the board before connect().
 WifiController::WifiController() {
-    WiFi.mode(WIFI_STA);
 }
 
 bool WifiController::connect(const IPAddress* ip) {

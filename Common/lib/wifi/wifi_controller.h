@@ -7,5 +7,5 @@ public:
     bool connect(const IPAddress* ip =nullptr);
     void disconnect();
     bool isConnected() const;
-    String getDeviceId();
+    String getDeviceId();  // also works while Wi-Fi is off
 };

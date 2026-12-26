@@ -15,6 +15,7 @@
 #include "temperature_sensor.h"
 #include "sensor_factory.h"
 #include <WiFi.h>
+#include <vector>
 
 #define CONFIG_ROOT "https://raw.githubusercontent.com/tompikukac/esp32-projects/main/Temperature/config/nodes/"
 
@@ -29,6 +30,10 @@ StageTimer timer;
 
 // Failed Wi-Fi connections not reported yet. Survives deep sleep, but not a reset or power loss.
 RTC_DATA_ATTR static uint32_t unreportedWifiFailures = 0;
+
+// True after a power-up or reset, until the config was downloaded. Survives deep sleep, so the
+// download is not forgotten if Wi-Fi fails at power-up.
+RTC_DATA_ATTR static bool downloadDue = true;
 // BME280Sensor sensor(4, 5);
 
 OledDisplay oled;
@@ -53,43 +58,64 @@ void sleepAfterFailure(const LedColor* color, uint32_t normalSleepSeconds) {
 }
 #define BOOT_BUTTON_GPIO 0
 
-// Reads one sensor and sends the result. Returns nullptr if all went well, or the LED color of the failure.
-const LedColor* measure(const SensorConfig& sensorConfig, bool showOnOled) {
-  TemperatureSensor* sensor = createSensor(sensorConfig.type, Wire);
-  if (!sensor) {
-    return &Colors::Red;  // cannot happen: the config only accepts known types
-  }
-  sensor->setOffsets(sensorConfig.offsets);
+struct Measurement {
+  String name;
+  SensorType type;
+  bool started;
+  TemperatureData data;
+};
 
-  bool started = sensor->begin();
-  timer.endStage("sensor start");
-  if (!started) {
-    influx.sendLog(sensorConfig.name + ": sensor init failed!", config.deviceName);
+// Needs only the config, not Wi-Fi. The OLED shows the first sensor.
+std::vector<Measurement> readSensors() {
+  std::vector<Measurement> results;
+
+  logger.println("Config: " + config.toString());
+  if (config.oled) {
+    oled.begin();
+    oled.setFont(u8g2_font_timB24_tf);
+    logger.println("OLED initialized");
+  }
+  timer.endStage("config");
+
+  for (const SensorConfig& sensorConfig : config.sensors) {
+    esp_task_wdt_reset();  // each sensor gets the full time
+    Measurement result = {sensorConfig.name, sensorConfig.type, false, TemperatureData()};
+
+    TemperatureSensor* sensor = createSensor(sensorConfig.type, Wire);
+    if (sensor) {
+      sensor->setOffsets(sensorConfig.offsets);
+      result.started = sensor->begin();
+    }
+    timer.endStage("sensor start");
+
+    if (result.started) {
+      result.data = sensor->read();
+      timer.endStage("sensor read");
+    }
+    logger.printf("%s: T: %.2f C, H: %.2f %%, P: %.2f hPa\n", result.name.c_str(),
+                  result.data.temperature, result.data.humidity, result.data.pressure);
+
+    if (config.oled && results.empty() && result.data.isValid()) {
+      oled.setText(String(result.data.temperature, 2), 0, 30);
+      oled.show();
+    }
+    results.push_back(result);
+  }
+  return results;
+}
+
+// Sends a reading, or a log message if there is none. Needs Wi-Fi.
+// Returns nullptr if all went well, or the LED color of the failure.
+const LedColor* sendResult(const Measurement& result) {
+  if (!result.started) {
+    influx.sendLog(result.name + ": sensor init failed!", config.deviceName);
     return &Colors::Red;
   }
-  logger.println("Sensor ready: " + sensorConfig.name);
-
-  TemperatureData data = sensor->read();
-  timer.endStage("sensor read");
-
-  String tempStr = String(data.temperature, 2);
-  String humidityStr = String(data.humidity, 0) + "%";
-  logger.println("TEMP:" + tempStr + " HUM:" + humidityStr);
-
-  if (!data.isValid()) {
-    influx.sendLog(sensorConfig.name + ": " + SensorTypeHelper::sensorTypeToString(sensorConfig.type) + " read failed", config.deviceName);
+  if (!result.data.isValid()) {
+    influx.sendLog(result.name + ": " + SensorTypeHelper::sensorTypeToString(result.type) + " read failed", config.deviceName);
     return &Colors::Lime;
   }
-  logger.printf("T: %.2f C, H: %.2f %%, P: %.2f hPa\n", data.temperature, data.humidity, data.pressure);
-
-  if (showOnOled) {
-    oled.setText(tempStr, 0, 30);
-    oled.show();
-  }
-
-  bool sent = influx.send(data, sensorConfig.name);
-  timer.endStage("send");
-  if (!sent) {
+  if (!influx.send(result.data, result.name)) {
     logger.println("InfluxDB send failed");
     return &Colors::Red;
   }
@@ -131,6 +157,15 @@ void setup() {
   ConfigData* cfg = configCtrl.load();
   String logName = cfg ? cfg->deviceName : wifi->getDeviceId();  // until the config is loaded
   
+  // Without a stored config we do not know the sensors yet, so Wi-Fi and the download come first.
+  // Otherwise read the sensors first, before Wi-Fi warms the board.
+  bool needsDownload = cfg == nullptr || downloadDue;
+  std::vector<Measurement> results;
+  if (!needsDownload) {
+    config = *cfg;
+    results = readSensors();
+  }
+
   // WIFI
   logger.println("WiFi connecting...");
   bool connected = wifi->connect(cfg ? &cfg->ip : nullptr);
@@ -146,39 +181,27 @@ void setup() {
       influx.sendLog("WiFi connection failed, times: " + String(unreportedWifiFailures), logName)) {
     unreportedWifiFailures = 0;  // kept if sending failed, so it is tried again on the next wake
   }
-  if (cfg == nullptr || forceLoad) {
+  if (needsDownload) {
     influx.sendLog("Force loading config", logName);
     config = configCtrl.forceLoad();
+    downloadDue = false;
     esp_task_wdt_reset();  // downloads can be slow, give the measurement its full time
-  } else {
-    config = *cfg;
+
+    if (!config.isComplete()) {
+      influx.sendLog("not able to load config for: " + wifi->getDeviceId(), "default-device");
+      goToDeepSleep(&Colors::Yellow, 60);
+    }
+    results = readSensors();
   }
 
-  if (!config.isComplete()) {
-    influx.sendLog("not able to load config for: " + wifi->getDeviceId(), "default-device");
-    goToDeepSleep(&Colors::Yellow, 60);
-  }
-  logger.println("Config: " + config.toString());
-  delay(50); 
-
-
-  logger.println("Config loaded");
-  if (config.oled)
-  {
-    oled.begin();
-    oled.setFont(u8g2_font_timB24_tf);
-    logger.println("OLED initialized");
-  }
-
-  timer.endStage("config");
-
-  // A failed sensor does not stop the others. The OLED shows the first one.
+  // A failed sensor does not stop the others.
   const LedColor* failure = nullptr;
-  for (size_t i = 0; i < config.sensors.size(); i++) {
-    esp_task_wdt_reset();  // each sensor gets the full time
-    const LedColor* result = measure(config.sensors[i], config.oled && i == 0);
-    if (failure == nullptr) failure = result;
+  for (const Measurement& result : results) {
+    esp_task_wdt_reset();
+    const LedColor* color = sendResult(result);
+    if (failure == nullptr) failure = color;
   }
+  timer.endStage("send");
   if (failure != nullptr) {
     sleepAfterFailure(failure, config.deepSleepTimeInSec);
   }

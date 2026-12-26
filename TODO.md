@@ -70,6 +70,7 @@ Tests run on the computer, without a device. Small fakes stand in for the Arduin
 - [x] "WiFi connection failed" is sent over the Wi-Fi that just failed, so it is always lost. Remember the failure and send it after the next successful connection
 - [x] A failed reading is always logged as "BME280 read failed". Log the actual sensor type
 - [x] BME680 measures twice per reading: `readPressure()` starts a new measurement. Use `bme.pressure` from the first one, which measures temperature, pressure and humidity together. Not caused by warm-up: only the gas heater warms the sensor, and it is off. If gas readings are turned on later, read the temperature before turning the heater on
+- [x] If Wi-Fi fails at power-up, the new config is not downloaded until the next restart. Remember the download and do it on the next wake with Wi-Fi
 
 ## Clock bugs (in `Common`)
 - [x] If the network time cannot be loaded, `getTime()` returns random values and Clock shows a wrong time. Report the failure and try again
@@ -108,7 +109,8 @@ Goal: shorter wakes, so the board warms up less and readings are more accurate. 
 
 ## Temperature accuracy (nodes agree within 0.2 °C)
 - [ ] Run all nodes side by side and measure how much they differ
-- [ ] Try reading the sensor before Wi-Fi is turned on, to reduce heating
+- [x] Read the sensors before Wi-Fi is turned on, to reduce heating. Only after a power-up, or without a stored config, Wi-Fi and the config download come first
+- [ ] Check on a device how much this helps. Do the side-by-side comparison only with devices that have this code
 - [ ] Power the sensor only while measuring, so it does not warm itself (needs the sensor wired to a switchable pin; see `PowerSwitch` in `archive/2025`)
 - [x] Support calibration offsets for all sensor types, per sensor in the device config
 - [ ] Set the offsets in `Temperature/config/nodes` after the side-by-side comparison

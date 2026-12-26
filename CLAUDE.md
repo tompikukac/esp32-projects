@@ -61,6 +61,8 @@ no tests, because they only pass calls on to the hardware libraries.
 
 ## Temperature
 - All work happens in `setup()`, which ends in deep sleep. `loop()` is unused.
+- A normal wake reads the sensors before it turns Wi-Fi on, so the radio does not warm them. After a power-up, or without
+  a stored config, Wi-Fi and the config download come first.
 - Device config is `Temperature/config/nodes/<MAC without colons>.json`, applied on top of `default.json`.
 - `Temperature/config/devices/` is the old format, for nodes that still run code from before 2026-12-26. Do not change or
   delete it until every node is upgraded (see `TODO.md`). Until then, make changes for those nodes there too.

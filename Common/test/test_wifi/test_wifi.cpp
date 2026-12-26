@@ -52,6 +52,14 @@ void test_device_id_matches_the_config_file_names() {
   TEST_ASSERT_EQUAL_STRING("10003BDE5E90", WifiController().getDeviceId().c_str());
 }
 
+void test_wifi_stays_off_until_connect() {
+  WifiController wifi;
+  wifi.getDeviceId();
+  TEST_ASSERT_EQUAL_INT(WIFI_OFF, WiFi.currentMode);
+  wifi.connect();
+  TEST_ASSERT_EQUAL_INT(WIFI_STA, WiFi.currentMode);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_connects_with_the_configured_network);
@@ -61,5 +69,6 @@ int main() {
   RUN_TEST(test_slow_connection_still_works);
   RUN_TEST(test_disconnect_turns_wifi_off);
   RUN_TEST(test_device_id_matches_the_config_file_names);
+  RUN_TEST(test_wifi_stays_off_until_connect);
   return UNITY_END();
 }
